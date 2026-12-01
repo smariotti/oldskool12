@@ -1127,7 +1127,21 @@ def sfx(notes, speed=SPEED, f=0):
 </pre>
 <p>A music pattern names one SFX per channel. The demo uses speed 14 (about 129 bpm, with a step as a 16th note) so one 32-step pattern is two bars, 3.72 seconds.</p>
 <h3>An energy arc</h3>
-<p>The music starts ambient and ends as full techno. Segments 1 and 2 have only pads, a drone, a soft offbeat bass and two-note melodies with echoes. Drums arrive gradually (soft kick, quiet clap, full snare backbeat, 16th-note ghost hats, open hats, metallic "clank" hits, double claps). Bass lines go from a triangle-wave drone to rolling saw lines to acid-style 16ths with slides. Leads go from long notes to 3-3-2 stab riffs, gated arpeggios, call-and-response phrases and finally a polyrhythmic riff with octave jumps. A recording of the whole run measured the groove's loudness roughly doubling and its high-frequency noise roughly quadrupling between segment 1 and segment 12.</p>
+<p>The music starts ambient and ends as full techno. Segments 1 and 2 have only pads, a drone, a soft offbeat bass and two-note melodies with echoes. Drums arrive gradually: a soft kick, a quiet clap, then an 1980s-style gated-reverb snare on the backbeat, quiet 16th-note ghost hats, tom blips and a low thud. Bass lines go from a triangle-wave drone to rolling saw lines to acid-style 16ths with slides. Leads go from long notes to 3-3-2 stab riffs, gated arpeggios, call-and-response phrases and finally a polyrhythmic riff with octave jumps. A recording of the whole run measured the groove's loudness rising by about 60% and its high-frequency content by about 2.5× between segment 1 and segment 12. An earlier mix rose much further, but used PICO-8's "buzz" distortion filter, heavy detune and bright noise and sounded harsh; removing those and lowering the noise pitches cut the top-end energy of the loudest sections by about two thirds.</p>
+<h3>A gated-reverb snare in four steps</h3>
+<p>The big 1980s dance and pop snare is a drum hit fed through a large reverb, with a noise gate that cuts the reverb tail off abruptly instead of letting it fade. The result is a short, fat, flat burst that stops dead. PICO-8 has no gate, but a snare can be built step by step: a darker noise hit, two steps of slightly quieter noise held at a flat level, then silence. The SFX's reverb filter adds the wash, and the hard stop on the fourth step is the gate.</p>
+<pre class="code" data-label="BUILD_MUSIC.PY: THE SNARE">
+SNARE_GATE = [(31, 0), (27, -1), (25, -1)]   # (noise pitch, volume offset)
+...
+for b in (4, 12, 20, 28):                    # beats 2 and 4 of each bar
+    top = min(5, 3 + j // 2)
+    for k, (p, dv) in enumerate(SNARE_GATE):
+        n[b + k] = (p, NOISE, top + dv, NONE)  # flat gated body
+    n[b + 3] = (0, 0, 0, 0)                    # gate slams shut
+...
+return sfx(n, f=flt(reverb=2, dampen=1))       # reverb wash, softened top
+</pre>
+<p>Low noise pitches (25–31 instead of 34 and up) make the noise warm rather than hissy, and the dampen filter takes off the remaining sizzle.</p>
 <h3>Filter sweeps by poking memory</h3>
 <p>Byte 64 of each SFX holds its filter settings: noise and buzz flags, then detune, reverb and dampen, each 0–2, packed in base 3 (<code>flags + detune×8 + reverb×24 + dampen×72</code>). Dampen is a low-pass filter. The cart changes it while the music plays, in time with the beat, so the bass "wahs" and the lead opens up after each drop:</p>
 <pre class="code" data-label="SETDAMP() AND PART OF SWEEP()">

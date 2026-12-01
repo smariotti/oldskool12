@@ -1,4 +1,4 @@
-﻿"""Generate the __sfx__ / __music__ sections for oldskool12.p8.
+"""Generate the __sfx__ / __music__ sections for oldskool12.p8.
 
 Run:  python tools/build_music.py      (rewrites the music in the cart)
 
@@ -68,7 +68,7 @@ def LD(e): return 27 + e
 
 # ---------------- drums ----------------
 def kick(tier):
-    vol = [4, 6, 7, 7][tier]
+    vol = [4, 5, 6, 6][tier]
     n = {i: (36, TRI, vol, DROP) for i in range(0, 32, 4)}
     if tier >= 2: n[14] = n[30] = (36, TRI, 5, DROP)     # pickups
     if tier >= 3: n[27] = (36, TRI, 4, DROP)
@@ -76,29 +76,36 @@ def kick(tier):
 for t in range(4):
     S[t] = kick(t)
 
+# 80s gated-reverb snare: a darker noise hit, then a flat, reverb-washed
+# tail held for two steps and cut dead (the "gate"), instead of a long,
+# bright noise decay. Pitches are low so the noise is warm, not hissy.
+SNARE_GATE = [(31, 0), (27, -1), (25, -1)]     # (noise pitch, volume offset)
+
 def perc(j, drop):
     n = {}
     for i in range(32):
-        if i % 8 == 4 and j >= 1:
-            n[i] = (44, NOISE, 3, FOUT) if j == 1 else (34, NOISE, min(7, 4 + j), NONE)
-        elif i % 8 == 5 and j >= 3:
-            n[i] = (30, NOISE, 3 + j // 2, FOUT)
-        elif i % 4 == 2:
-            n[i] = (60, NOISE, [1, 2, 2, 3, 4, 4][j], FOUT if j < 4 else NONE)  # open hat later
-        elif i % 4 == 3 and j >= 4:
-            n[i] = (58, NOISE, 2, FOUT)                                       # open hat tail
+        if i % 4 == 2:
+            n[i] = (56, NOISE, [1, 1, 2, 2, 2, 2][j], FOUT)    # soft offbeat hat
         elif i % 2 == 1 and j >= 2:
-            n[i] = (63, NOISE, 1 if j < 5 else 2, FOUT)
+            n[i] = (60, NOISE, 1, FOUT)                        # quiet 16th ghosts
+    if j >= 1:
+        for b in (4, 12, 20, 28):                              # backbeat
+            if j == 1:
+                n[b] = (36, NOISE, 2, FOUT)                    # soft clap
+                continue
+            top = min(5, 3 + j // 2)
+            for k, (p, dv) in enumerate(SNARE_GATE):
+                n[b + k] = (p, NOISE, top + dv, NONE)          # flat gated body
+            n[b + 3] = (0, 0, 0, 0)                            # gate slams shut
     if j >= 4:
-        for i in (11, 27): n[i] = (55, SQR, j - 1, DROP)                    # clank
+        for i in (11, 27): n[i] = (48, TRI, 2, DROP)           # soft tom blip
     if j >= 5:
-        n[15] = (24, NOISE, 4, DROP)
-        n[12] = n[28] = (36, NOISE, 6, NONE)                                 # double clap
+        n[15] = (24, NOISE, 2, DROP)                           # low thud
     if drop and j >= 1:
-        cv = [3, 4, 5, 6, 7, 7][j]
-        for k in range(4 + j):
-            n[k] = (50, NOISE, max(1, cv - k * cv // (4 + j)), NONE)
-    return sfx(n, f=flt(buzz=1) if j >= 5 else 0)
+        cv = [2, 3, 3, 4, 4, 5][j]                             # gentler crash
+        for k in range(4):                                     # ends before the snare
+            n[k] = (44, NOISE, max(1, cv - k), FOUT if k == 3 else NONE)
+    return sfx(n, f=flt(reverb=2, dampen=1))
 for j in range(6):
     S[4 + 2*j] = perc(j, True)
     S[5 + 2*j] = perc(j, False)
@@ -108,7 +115,7 @@ def bass(e):
     rnd = random.Random(e * 101)
     n = {}
     wave = [TRI, TRI, TSAW, SAW, SAW, SQR, SAW, SAW, SQR, SAW, SAW, SAW][e-1]
-    vol = [2, 3, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6][e-1]
+    vol = [2, 3, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5][e-1]
     for i in range(32):
         r = broot(chord(e, i)); k = i % 4
         if e == 1:
@@ -129,7 +136,7 @@ def bass(e):
             acc = vol if rnd.random() < 0.55 else vol - 2
             fx = SLIDE if rnd.random() < 0.06 * (e - 4) else NONE
             n[i] = (p, wave, acc, fx)
-    f = flt(buzz=int(e >= 8), detune=0 if e < 5 else (1 if e < 10 else 2),
+    f = flt(detune=0 if e < 6 else 1,                  # no buzz: keeps it smooth
             reverb=2 if e <= 2 else 0, dampen=2 if e < 3 else 1)
     return sfx(n, f=f)
 for e in range(1, 13):
@@ -199,7 +206,7 @@ def lead(e):
             if rnd.random() < .8:
                 put(i, st(i, rnd.choice([0, 2, 3, 4, 7, 9])), SQR,
                     4 if rnd.random() < .5 else 2, SLIDE if rnd.random() < .3 else NONE)
-        w, f = SQR, flt(buzz=1, dampen=1)
+        w, f = SQR, flt(dampen=1)
     elif e == 10:   # 3-against-4 rolling riff, octave every 3rd note
         mot = [0, 4, 2]
         for i in range(32):
@@ -207,15 +214,15 @@ def lead(e):
         w, f = PULSE, flt(detune=1, dampen=1)
     elif e == 11:   # 3-3-2 hook + 16th fills
         for b in (0, 16):
-            for s, k in zip((0, 3, 6), (7, 7, 4)): put(b + s, st(b + s, k), SAW, 5)
-            for s in range(8, 16): put(b + s, st(b + s, [0, 2, 4, 2][s % 4] + (3 if b else 0)), SAW, 3)
-        w, f = SAW, flt(detune=2, dampen=1)
+            for s, k in zip((0, 3, 6), (7, 7, 4)): put(b + s, st(b + s, k), TSAW, 4)
+            for s in range(8, 16): put(b + s, st(b + s, [0, 2, 4, 2][s % 4] + (3 if b else 0)), TSAW, 2)
+        w, f = TSAW, flt(detune=1, reverb=1, dampen=1)
     else:           # 12: polyrhythmic motif + octave answer + vibrato
         mot = [0, 4, 7]
         for i in range(32):
             p = st(i, mot[i % 3]) + (12 if (i // 8) % 2 else 0)
-            put(i, p, SAW, 5 if i % 4 == 0 else 3, VIB if i % 8 == 7 else NONE)
-        w, f = SAW, flt(buzz=1, detune=1, dampen=1)
+            put(i, p, TSAW, 4 if i % 4 == 0 else 2, VIB if i % 8 == 7 else NONE)
+        w, f = TSAW, flt(detune=1, reverb=1, dampen=1)
     return sfx(n, f=f)
 for e in range(1, 13):
     S[LD(e)] = lead(e)
@@ -240,20 +247,20 @@ T[0] = {i: (ramp(28, 52, i, 28), TRI, ramp(0, 4, i, 28), SLIDE) for i in range(2
 # t1: soft downward glide fading away
 T[1] = {i: (ramp(52, 28, i, 32), TRI, ramp(3, 0, i, 32), SLIDE) for i in range(32)}
 # t2: reverse-cymbal swell, cut at the gap
-T[2] = {i: (50, NOISE, ramp(0, 5, i - 8, 20), NONE) for i in range(8, 28)}
+T[2] = {i: (46, NOISE, ramp(0, 4, i - 8, 20), NONE) for i in range(8, 28)}
 # t4: classic noise riser
-T[4] = {i: (ramp(16, 63, i, 28), NOISE, ramp(1, 6, i, 28), SLIDE) for i in range(28)}
+T[4] = {i: (ramp(16, 52, i, 28), NOISE, ramp(1, 4, i, 28), SLIDE) for i in range(28)}
 # t6: long noise riser into a 2-step gap
-T[6] = {i: (ramp(20, 63, i, 30), NOISE, ramp(2, 7, i, 30), SLIDE) for i in range(30)}
+T[6] = {i: (ramp(20, 52, i, 30), NOISE, ramp(1, 5, i, 30), SLIDE) for i in range(30)}
 # t7: noise downlifter
-T[7] = {i: (ramp(60, 16, i, 28), NOISE, ramp(6, 1, i, 28), SLIDE) for i in range(28)}
+T[7] = {i: (ramp(50, 16, i, 28), NOISE, ramp(4, 1, i, 28), SLIDE) for i in range(28)}
 # t10: tonal swell from silence, vibrato
-T[10] = {i: (ramp(28, 63, i, 28), SAW, ramp(0, 6, i, 28), VIB) for i in range(28)}
+T[10] = {i: (ramp(28, 60, i, 28), TSAW, ramp(0, 4, i, 28), VIB) for i in range(28)}
 # t11: noise riser interleaved with a rising phaser tone
-T[11] = {i: ((ramp(12, 63, i, 28), NOISE, ramp(3, 7, i, 28), SLIDE) if i % 2 == 0
-             else (ramp(40, 63, i, 28), PHASER, ramp(2, 6, i, 28), NONE)) for i in range(28)}
+T[11] = {i: ((ramp(12, 52, i, 28), NOISE, ramp(2, 5, i, 28), SLIDE) if i % 2 == 0
+             else (ramp(40, 58, i, 28), PHASER, ramp(1, 4, i, 28), NONE)) for i in range(28)}
 # t12: long downlifter out to silence
-T[12] = {i: (ramp(63, 10, i, 32), NOISE, ramp(6, 0, i, 32), SLIDE) for i in range(32)}
+T[12] = {i: (ramp(52, 10, i, 32), NOISE, ramp(4, 0, i, 32), SLIDE) for i in range(32)}
 for t, notes in T.items():
     S[40 + t] = sfx(notes, f=flt(reverb=2 if t in (0, 1, 2, 12) else 1))
 
@@ -261,11 +268,11 @@ for t, notes in T.items():
 n = {}
 for i in range(28):
     if i < 16 and i % 2: continue
-    n[i] = (30 + i // 2, NOISE, round(ramp(2, 7, i, 28)), NONE)
-S[53] = sfx(n)
-n = {i: (36, TRI, 7, DROP) for i in range(0, 16, 4)}
-n.update({i: (36, TRI, 7, DROP) for i in range(16, 24, 2)})
-n.update({i: (36, TRI, 7, DROP) for i in range(24, 30)})
+    n[i] = (26 + i // 3, NOISE, round(ramp(1, 5, i, 28)), NONE)   # darker, softer roll
+S[53] = sfx(n, f=flt(reverb=1, dampen=1))
+n = {i: (36, TRI, 5, DROP) for i in range(0, 16, 4)}
+n.update({i: (36, TRI, 5, DROP) for i in range(16, 24, 2)})
+n.update({i: (36, TRI, 6, DROP) for i in range(24, 30)})
 S[54] = sfx(n)
 
 # ---------------- credits: atmospheric, slow ----------------
