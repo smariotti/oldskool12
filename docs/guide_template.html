@@ -1,0 +1,1245 @@
+<title>Oldskool Twelve Handbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* layout: sticky contents rail + one reading column of ~68ch; each effect is a
+   "cartridge" section: pixel screenshot beside an at-a-glance spec sheet,
+   then history / idea / implementation / choices / exercises */
+:root {
+  --bg: #fff1e8;          /* pico-8 colour 7 */
+  --panel: #f7e3d6;
+  --ink: #1d2b53;         /* pico-8 colour 1 */
+  --muted: #5f574f;       /* pico-8 colour 5 */
+  --rule: #e2c9b8;
+  --accent: #c2003d;      /* pico-8 red, deepened for contrast */
+  --accent2: #0b6aa8;     /* pico-8 blue, deepened */
+  --code-bg: #1d2b53;
+  --code-fg: #fff1e8;
+  --code-com: #83769c;
+  --mark: #ffec27;
+  --font-display: "Silkscreen", "Courier New", monospace;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --step--1: .85rem; --step-0: 1rem; --step-1: 1.25rem; --step-2: 1.6rem; --step-3: 2.3rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1530; --panel: #17204a; --ink: #f3e6dc; --muted: #b4a9c4; --rule: #2b3870;
+    --accent: #ff4d7a; --accent2: #4cbcff; --code-bg: #070b1c; --code-fg: #fff1e8;
+    --code-com: #8f84ab; --mark: #ffec27; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1530; --panel: #17204a; --ink: #f3e6dc; --muted: #b4a9c4; --rule: #2b3870;
+  --accent: #ff4d7a; --accent2: #4cbcff; --code-bg: #070b1c; --code-fg: #fff1e8;
+  --code-com: #8f84ab; --mark: #ffec27; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: var(--step-0); line-height: 1.65; }
+.wrap { display: grid; grid-template-columns: 1fr; gap: 2rem; max-width: 74rem; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 2rem 4rem; }
+@media (min-width: 1000px) { .wrap { grid-template-columns: 14rem minmax(0, 1fr); } }
+nav.toc { font-size: var(--step--1); }
+@media (min-width: 1000px) {
+  nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 1rem); align-self: start;
+    max-height: calc(100vh - 2rem); overflow-y: auto; }
+}
+nav.toc h2 { font-family: var(--font-display); font-size: .8rem; letter-spacing: .08em; margin: 0 0 .5rem; color: var(--muted); }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+nav.toc a { color: var(--ink); text-decoration: none; display: block; padding: .1rem .4rem; border-radius: 3px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--panel); outline: none; }
+nav.toc .n { font-family: var(--font-mono); color: var(--accent); display: inline-block; width: 1.8rem; }
+nav.toc .grp { margin-top: .6rem; color: var(--muted); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+main { min-width: 0; }
+main > * { max-width: 68ch; }
+main > .wide, main > section > .wide { max-width: none; }
+section { margin-bottom: 3.5rem; }
+section > * { max-width: 68ch; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3); margin: 0 0 .5rem; letter-spacing: .02em; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); margin: 0 0 1rem;
+  padding-top: 1rem; border-top: 3px solid var(--ink); }
+h2 .num { color: var(--accent); margin-right: .4rem; }
+h3 { font-size: var(--step-1); margin: 1.8rem 0 .5rem; font-weight: 600; }
+h4 { font-size: var(--step-0); margin: 1.2rem 0 .3rem; font-weight: 600; }
+p { margin: 0 0 1rem; }
+a { color: var(--accent2); }
+code { font-family: var(--font-mono); font-size: .9em; background: var(--panel); padding: .05em .3em; border-radius: 3px; }
+pre.code { background: var(--code-bg); color: var(--code-fg); font-family: var(--font-mono); font-size: .82rem;
+  line-height: 1.5; padding: 1rem 1.1rem; border-radius: 4px; overflow-x: auto; max-width: 100%; margin: 0 0 1.2rem; tab-size: 1; }
+pre.code::before { content: attr(data-label); display: block; font-family: var(--font-display); font-size: .7rem;
+  color: var(--mark); letter-spacing: .06em; margin-bottom: .5rem; }
+.lede { font-size: var(--step-1); color: var(--muted); line-height: 1.5; }
+.palette { display: flex; flex-wrap: wrap; gap: 0; margin: 1rem 0 1.5rem; max-width: 32rem; }
+.palette span { flex: 1 0 6.25%; height: 1.4rem; }
+.cart { display: grid; grid-template-columns: 1fr; gap: 1.2rem; margin: 0 0 1.5rem; max-width: 68ch; }
+@media (min-width: 640px) { .cart { grid-template-columns: 256px minmax(0, 1fr); } }
+.cart img, .shot { width: 256px; max-width: 100%; aspect-ratio: 1; image-rendering: pixelated; display: block;
+  border: 4px solid var(--ink); background: #000; }
+.spec { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3rem .9rem; font-size: var(--step--1); align-content: start; }
+.spec dt { font-family: var(--font-display); font-size: .72rem; letter-spacing: .05em; color: var(--muted); padding-top: .2rem; }
+.spec dd { margin: 0; }
+.note { border-left: 4px solid var(--accent2); background: var(--panel); padding: .8rem 1rem; margin: 0 0 1.2rem; border-radius: 0 4px 4px 0; }
+.note strong:first-child { font-family: var(--font-display); font-weight: 400; font-size: .78rem; letter-spacing: .05em; display: block; color: var(--accent2); }
+.try { background: var(--panel); padding: .9rem 1.1rem; border-radius: 4px; margin: 1rem 0; }
+.try h4 { margin-top: 0; font-family: var(--font-display); font-weight: 400; font-size: .85rem; letter-spacing: .05em; color: var(--accent); }
+.try ol { margin: 0; padding-left: 1.3rem; }
+.try li { margin-bottom: .3rem; }
+table { border-collapse: collapse; font-size: var(--step--1); width: 100%; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-display); font-weight: 400; font-size: .72rem; letter-spacing: .05em; color: var(--muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.tablewrap { overflow-x: auto; max-width: 100%; margin: 0 0 1.2rem; }
+.figrow { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0 0 1.2rem; }
+.figrow figure { margin: 0; }
+figcaption { font-size: var(--step--1); color: var(--muted); margin-top: .35rem; max-width: 256px; }
+.diagram { overflow-x: auto; max-width: 100%; margin: 0 0 1.2rem; }
+.diagram svg { display: block; font-family: var(--font-mono); }
+.diagram .t { fill: var(--ink); font-size: 11px; }
+.diagram .tm { fill: var(--muted); font-size: 10px; }
+.diagram .box { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
+.diagram .hot { fill: var(--accent); }
+.diagram .hot2 { fill: var(--accent2); }
+.diagram .soft { fill: var(--rule); }
+.diagram .ln { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.hero { padding-block: 1rem 2rem; border-bottom: 3px solid var(--ink); margin-bottom: 2rem; max-width: none; }
+.hero p { max-width: 62ch; }
+.kicker { font-family: var(--font-display); font-size: .8rem; letter-spacing: .1em; color: var(--accent); margin: 0 0 .6rem; }
+.strip { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 1.4rem; }
+.strip img { width: 64px; height: 64px; image-rendering: pixelated; border: 2px solid var(--ink); background: #000; }
+ul.plain { padding-left: 1.2rem; }
+kbd { font-family: var(--font-mono); font-size: .85em; border: 1px solid var(--ink); border-bottom-width: 2px; border-radius: 3px; padding: 0 .3em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <h2>CONTENTS</h2>
+  <ol>
+    <li class="grp">Start here</li>
+    <li><a href="#intro"><span class="n">--</span>About this guide</a></li>
+    <li><a href="#scene"><span class="n">--</span>Racing the beam</a></li>
+    <li><a href="#pico8"><span class="n">--</span>PICO-8 for demo coders</a></li>
+    <li><a href="#tline"><span class="n">--</span>tline(): the key trick</a></li>
+    <li><a href="#engine"><span class="n">--</span>How the cart fits together</a></li>
+    <li class="grp">The twelve effects</li>
+    <li><a href="#fx1"><span class="n">01</span>Sine scroller</a></li>
+    <li><a href="#fx2"><span class="n">02</span>Raster &amp; Kefrens bars</a></li>
+    <li><a href="#fx3"><span class="n">03</span>3D starfield</a></li>
+    <li><a href="#fx4"><span class="n">04</span>Texture-mapped vector</a></li>
+    <li><a href="#fx5"><span class="n">05</span>Plasma</a></li>
+    <li><a href="#fx6"><span class="n">06</span>Rotozoomer</a></li>
+    <li><a href="#fx7"><span class="n">07</span>Sine bobs</a></li>
+    <li><a href="#fx8"><span class="n">08</span>Logo wobbler</a></li>
+    <li><a href="#fx9"><span class="n">09</span>Tunnel</a></li>
+    <li><a href="#fx10"><span class="n">10</span>Twister</a></li>
+    <li><a href="#fx11"><span class="n">11</span>Fire</a></li>
+    <li><a href="#fx12"><span class="n">12</span>Voxel landscape</a></li>
+    <li class="grp">Putting on a show</li>
+    <li><a href="#credits"><span class="n">--</span>Title &amp; credits</a></li>
+    <li><a href="#music"><span class="n">--</span>Music &amp; sync</a></li>
+    <li><a href="#transitions"><span class="n">--</span>Transitions &amp; fades</a></li>
+    <li><a href="#testing"><span class="n">--</span>Testing a demo</a></li>
+    <li><a href="#refs"><span class="n">--</span>Further reading</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero" id="intro">
+  <p class="kicker">A TEACHING GUIDE TO OLDSKOOL12.P8</p>
+  <h1>Oldskool Twelve Handbook</h1>
+  <p class="lede">Twelve classic demoscene effects, how they were invented on the C64, Amiga, Atari ST and PC, and how each one was rebuilt inside the 128×128 pixel, 16-colour PICO-8 fantasy console.</p>
+  <p>This guide walks through <code>oldskool12.p8</code>, a PICO-8 cartridge that plays twelve effects in sequence, synchronised to a techno soundtrack that builds from ambient to full-on dance, and ends on a thanks-and-greetings page. Each effect is written to be read: short, self-contained, and built from techniques you can reuse. Every section below explains where the effect came from, the maths behind it, the exact PICO-8 code that draws it, the choices made along the way, and some exercises to try.</p>
+  <p>You need basic programming knowledge (variables, loops, functions) and a copy of PICO-8 to follow along. Load the cart with <code>load oldskool12.p8</code> and <code>run</code>. Use <kbd>←</kbd> / <kbd>→</kbd> to jump between effects and <kbd>Z</kbd> to show the CPU meter.</p>
+  <div class="strip" aria-label="All twelve effects">
+    <img src="{{IMG:1}}" alt="Sine scroller"><img src="{{IMG:2}}" alt="Raster bars"><img src="{{IMG:3}}" alt="Starfield"><img src="{{IMG:4}}" alt="Vector cube"><img src="{{IMG:5}}" alt="Plasma"><img src="{{IMG:6}}" alt="Rotozoomer"><img src="{{IMG:7}}" alt="Bobs"><img src="{{IMG:8}}" alt="Logo wobbler"><img src="{{IMG:9}}" alt="Tunnel"><img src="{{IMG:10}}" alt="Twister"><img src="{{IMG:11}}" alt="Fire"><img src="{{IMG:12}}" alt="Voxel landscape">
+  </div>
+</header>
+
+<section id="scene">
+<h2>Racing the beam</h2>
+<p>The demoscene grew out of the home-computer cracking scene of the early 1980s. Groups that removed copy protection from games added a short animated signature screen, the <em>cracktro</em>, with a logo, a scrolling message and some music. Competition between groups pushed those intros to do more and more with the same hardware, and by the late 1980s standalone <em>demos</em> were being made purely to show off, released at gatherings ("demoparties") such as The Party, Assembly and later Revision, which still runs every Easter.</p>
+<p>The machines of that era had very little memory and no graphics acceleration, but their video chips drew the picture one scanline at a time, in step with the electron beam of a CRT television. A program that changed a colour or scroll register at exactly the right moment could make each line of the screen look different, even though the hardware only had one "background colour" register. This is called <em>racing the beam</em> (also the title of Nick Montfort and Ian Bogost's 2009 book about the Atari 2600, a machine with no frame buffer at all, where every game had to be written this way).</p>
+<ul class="plain">
+  <li><strong>Commodore 64:</strong> the VIC-II chip raises a <em>raster interrupt</em> when the beam reaches a chosen line. Code in that interrupt changes border and background colours, scroll registers or sprite positions for the rest of the frame.</li>
+  <li><strong>Amiga:</strong> the <em>Copper</em> co-processor runs a small list of WAIT-for-beam-position and MOVE-value-into-register instructions every frame, with no CPU time needed. The <em>Blitter</em> copies and combines rectangles of memory, which is where "bobs" (blitter objects) come from.</li>
+  <li><strong>Atari ST:</strong> no Copper and no blitter on early models, so ST coders became famous for cycle-exact CPU code that opened the screen borders and scrolled smoothly by hand.</li>
+  <li><strong>PC (VGA):</strong> from about 1990 the PC's VGA mode 13h gave a simple 320×200 frame buffer with a 256-colour palette. Effects moved from register tricks to raw per-pixel maths: plasma, rotozoomers, tunnels, texture-mapped 3D and voxels.</li>
+</ul>
+<p>The twelve effects in this cart cover both worlds: per-scanline register tricks from the 8- and 16-bit machines, and per-pixel maths from the PC. PICO-8 has no raster interrupts, so the first kind is recreated by drawing the screen one line at a time with <code>tline()</code>.</p>
+</section>
+
+<section id="pico8">
+<h2>PICO-8 for demo coders</h2>
+<p>PICO-8, made by Lexaloffle Games (first released in 2015), is a <em>fantasy console</em>: an imaginary 8-bit-style machine with deliberately tight limits. Those limits make it a good place to learn demo coding, because the constraints are similar to the ones the original sceners worked under.</p>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Feature</th><th>Limit</th><th>What it means for demos</th></tr></thead>
+  <tbody>
+    <tr><td>Screen</td><td>128×128 pixels, 4 bits per pixel</td><td>Two pixels per byte; the whole screen is 8 KB at <code>0x6000</code> and can be read and written with <code>peek</code>, <code>poke</code> and <code>memcpy</code>.</td></tr>
+    <tr><td>Colours</td><td>16 on screen, chosen from 32</td><td><code>pal(c, c2, 1)</code> remaps the <em>display</em> palette, which unlocks 16 extra "secret" colours (numbers 128–143) for fire, plasma and fades.</td></tr>
+    <tr><td>Code</td><td>8192 tokens of Lua</td><td>Numbers are 16.16 fixed point (range ±32767). There is no floating point, so watch for overflow in squared distances.</td></tr>
+    <tr><td>CPU</td><td>fixed budget per frame</td><td><code>stat(1)</code> reports the fraction of a frame used; above 1.0 the cart slows down. Every effect here was tuned to stay under 0.6 at 30 fps.</td></tr>
+    <tr><td>Sound</td><td>4 channels, 64 SFX × 32 notes, 64 music patterns</td><td>8 waveforms, per-note effects (slide, vibrato, drop, fade), and per-SFX filters (noise, buzz, detune, reverb, dampen).</td></tr>
+  </tbody>
+</table>
+</div>
+<p>PICO-8's 16 standard colours, numbered 0 to 15. Effects refer to colours by these numbers:</p>
+<div class="palette" aria-label="The PICO-8 palette">
+  <span style="background:#000000"></span><span style="background:#1d2b53"></span><span style="background:#7e2553"></span><span style="background:#008751"></span><span style="background:#ab5236"></span><span style="background:#5f574f"></span><span style="background:#c2c3c7"></span><span style="background:#fff1e8"></span><span style="background:#ff004d"></span><span style="background:#ffa300"></span><span style="background:#ffec27"></span><span style="background:#00e436"></span><span style="background:#29adff"></span><span style="background:#83769c"></span><span style="background:#ff77a8"></span><span style="background:#ffccaa"></span>
+</div>
+
+<h3>Angles are turns, and sin is upside down</h3>
+<p>PICO-8's <code>sin()</code> and <code>cos()</code> take an angle in <em>turns</em>: 0 to 1 is a full circle, so <code>sin(0.25)</code> is a quarter turn. Unusually, <code>sin()</code> is inverted, so <code>sin(0.25)</code> returns −1, matching screen coordinates where y grows downward. Nearly every effect in this guide is built from expressions like <code>sin(x/128 + t*0.3)</code>: "a wave across the screen that drifts over time".</p>
+
+<h3>The memory map</h3>
+<p>All of PICO-8's state lives in 64 KB of addressable memory. The demo uses most of it directly:</p>
+<div class="diagram wide" role="img" aria-label="PICO-8 memory map showing the regions used by the demo">
+<svg width="700" height="250" viewBox="0 0 700 250">
+  <rect class="box" x="10" y="20" width="120" height="40"/><text class="t" x="18" y="38">0x0000</text><text class="tm" x="18" y="53">sprite sheet</text>
+  <rect class="box" x="130" y="20" width="60" height="40"/><text class="t" x="135" y="38">0x2000</text><text class="tm" x="135" y="53">map</text>
+  <rect class="box" x="190" y="20" width="40" height="40"/><text class="t" x="193" y="38">3100</text><text class="tm" x="193" y="53">song</text>
+  <rect class="box" x="230" y="20" width="70" height="40"/><text class="t" x="236" y="38">0x3200</text><text class="tm" x="236" y="53">sfx</text>
+  <rect class="box" x="300" y="20" width="90" height="40"/><text class="t" x="306" y="38">0x4300</text><text class="tm" x="306" y="53">free / state</text>
+  <rect class="box" x="390" y="20" width="110" height="40"/><text class="t" x="396" y="38">0x6000</text><text class="tm" x="396" y="53">screen</text>
+  <rect class="box" x="500" y="20" width="190" height="40"/><text class="t" x="506" y="38">0x8000</text><text class="tm" x="506" y="53">upper memory (32 KB)</text>
+  <path class="ln" d="M70 60 V95"/><text class="t" x="20" y="112">texture store for tline,</text><text class="t" x="20" y="127">also scratch framebuffer</text><text class="t" x="20" y="142">(tunnel, fire, kefrens)</text>
+  <path class="ln" d="M160 60 V160"/><text class="t" x="150" y="177">16×16 identity map</text><text class="t" x="150" y="192">= one 128×128 texture</text>
+  <path class="ln" d="M265 60 V95"/><text class="t" x="245" y="112">notes rewritten live</text><text class="t" x="245" y="127">during transitions;</text><text class="t" x="245" y="142">byte 64 = filters</text>
+  <path class="ln" d="M445 60 V160"/><text class="t" x="400" y="177">drawn, then copied to</text><text class="t" x="400" y="192">the sheet as a texture</text>
+  <path class="ln" d="M595 60 V95"/><text class="t" x="530" y="112">pristine copy of all</text><text class="t" x="530" y="127">sfx (0x1100 bytes),</text><text class="t" x="530" y="142">restored every pattern</text>
+  <text class="tm" x="306" y="235">0x5f10–0x5f1f display palette · 0x5f36 tile-0 flag · 0x5f38/39 tline wrap</text>
+</svg>
+</div>
+<p>Because the sprite sheet (at <code>0x0000</code>) and the screen (at <code>0x6000</code>) use exactly the same layout, 64 bytes per 128-pixel row with two pixels per byte, a single <code>memcpy</code> turns anything drawn on screen into a texture. The demo never ships graphics data; every texture is drawn with ordinary drawing functions at startup and copied into the sheet:</p>
+<pre class="code" data-label="TEXTURE BAKING (ROTOZOOMER INIT)">
+cls(1)
+for j=0,3 do
+ for i=0,3 do
+  if ((i+j)%2==0) rectfill(i*32,j*32,i*32+31,j*32+31,2)
+ end
+end
+for i=7,0,-1 do circ(64,64,i*8+4,8+i%8) end
+print("\^w\^tpico-8",40,52,7)
+print("\^w\^ttline",44,66,10)
+memcpy(0,0x6000,0x2000)   -- whole screen -> whole sprite sheet
+</pre>
+
+<h3>Two palettes</h3>
+<p>PICO-8 has a <em>draw palette</em> and a <em>display palette</em>. <code>pal(a, b)</code> changes the draw palette: anything drawn in colour <code>a</code> from then on is stored as <code>b</code>. It works with <code>spr</code>, <code>sspr</code>, <code>map</code> and <code>tline</code>, which makes it a cheap way to recolour and shade textures. <code>pal(a, b, 1)</code> changes the display palette, which is applied to the whole screen when the frame is shown. The cart uses the draw palette for shading (passing a whole table, <code>pal(shades[2])</code>, to darken every colour one or two steps) and the display palette for palette cycling, the extended colours and the full-screen fades.</p>
+<pre class="code" data-label="SHADE TABLES (TOP OF THE CART)">
+dk={[0]=0,0,1,1,2,1,13,6,2,4,9,3,13,1,8,9}  -- one step darker
+shades={}
+for k=0,4 do
+ local s={}
+ for c=0,15 do
+  local v=c
+  for i=1,k do v=dk[v] end
+  s[c]=v
+ end
+ shades[k]=s    -- pal(shades[k]) darkens everything k steps
+end
+</pre>
+</section>
+
+<section id="tline">
+<h2>tline(): the key trick</h2>
+<p><code>tline()</code>, added in PICO-8 0.2.0, draws a straight line whose colours are read from the map, stepping through the map by a fixed amount for every pixel drawn:</p>
+<pre class="code" data-label="SIGNATURE">
+tline(x0, y0, x1, y1, mx, my, mdx, mdy)
+-- draw from (x0,y0) to (x1,y1); start sampling the map at (mx,my),
+-- measured in tiles (1 tile = 8 pixels), and add (mdx,mdy) per pixel
+</pre>
+<p>A horizontal <code>tline</code> is one scanline of a texture, sampled from any position at any step and in any direction. That is exactly what a Copper list or a raster interrupt gave the Amiga and C64 coder: control over what each line shows. Drawing the screen as 128 <code>tline</code> calls, each with its own start point and step, gives you:</p>
+<ul class="plain">
+  <li>a different horizontal offset per line: logo wobblers, plasma distortion, water reflections;</li>
+  <li>a different step per line: rotozoomers, mode-7 floors, perspective;</li>
+  <li>vertical lines (<code>mdx=0, mdy=1/8</code>): per-column sine scrollers;</li>
+  <li>short spans between two edges: texture-mapped polygons and twisters.</li>
+</ul>
+<h3>One texture from the whole sprite sheet</h3>
+<p><code>tline</code> reads the map, not the sprite sheet, so the cart sets up an <em>identity map</em>: the 16×16 block of map cells in the top-left corner holds sprite numbers 0 to 255 in order. Through that map the entire 128×128 sprite sheet looks like one continuous texture, 16 tiles wide.</p>
+<pre class="code" data-label="_INIT: MAP SETUP">
+poke(0x5f36,0x8)   -- let map()/tline() draw sprite 0 (normally skipped)
+for j=0,15 do
+ for i=0,15 do mset(i,j,j*16+i) end
+end
+
+-- and per effect:
+function mask(w,h)
+ poke(0x5f38,w) poke(0x5f39,h)   -- tline wraps every w x h tiles
+end
+</pre>
+<p>Setting the wrap mask to 16×16 tiles makes the texture tile forever in both directions, so the rotozoomer and plasma can scroll without bounds checks. Map coordinates are in tiles, which is why you will see <code>/8</code> on almost every <code>tline</code> argument in this guide: the code thinks in pixels and converts at the last moment.</p>
+<div class="note"><strong>WHY NOT PSET?</strong>Setting 16,384 pixels one at a time with <code>pset()</code> costs far more than a full frame of CPU. One <code>tline</code> per scanline is 128 function calls, and the per-pixel work happens inside PICO-8's native code. That difference is what makes full-screen effects possible at 30 fps.</div>
+</section>
+
+<section id="engine">
+<h2>How the cart fits together</h2>
+<p>The cart is split into code tabs: shared helpers, one tab per effect, the credits, a note-rewriting toolkit for the music, the transition table, and the main loop. Every effect is a table with the same small interface:</p>
+<pre class="code" data-label="THE EFFECT INTERFACE">
+fx_roto={name="rotozoomer",       -- caption shown bottom-left
+init=function() ... end,           -- optional: bake textures, tables
+draw=function(t) ... end}          -- t = seconds since the effect began
+
+fxs={[0]=fx_title,
+ fx_scroll,fx_raster,fx_stars,
+ fx_cube,fx_plasma,fx_roto,fx_bobs,
+ fx_wobble,fx_tunnel,fx_twist,
+ fx_fire,fx_voxel,fx_credits}
+</pre>
+<p>Effects share one sprite sheet, so each <code>init</code> rebuilds whatever textures it needs. <code>start(n)</code> resets every piece of drawing state an effect might have changed (palettes, transparency, clipping, camera, fill pattern, the tline wrap mask), runs the new effect's <code>init</code>, then records the effect's display palette so the fades know what colours to fade from.</p>
+<pre class="code" data-label="START()">
+function start(n)
+ cur,fr,maxcpu=n,0,0
+ pal() palt() clip() camera() fillp()
+ mask(16,16)
+ cls()
+ local f=fxs[n]
+ if (f.init) f.init()
+ cls()
+ for i=0,15 do base[i]=peek(0x5f10+i) end
+end
+</pre>
+<h3>The music is the clock</h3>
+<p>The demo has no timeline of its own. The soundtrack is 38 music patterns, and the main loop asks PICO-8 which pattern is playing with <code>stat(54)</code> and which note step (0–31) with <code>stat(50)</code>. Pattern 0 is the intro; after that each effect owns three patterns (<strong>A</strong>: the drop, <strong>B</strong>: the groove, <strong>C</strong>: the transition), and pattern 37 is the looping credits music. Because the visuals follow the audio, they can never drift out of sync, and skipping with the arrow keys is just <code>music(pattern)</code>.</p>
+<div class="diagram wide" role="img" aria-label="Song structure: intro, twelve segments of drop, groove and transition, then credits">
+<svg width="720" height="96" viewBox="0 0 720 96">
+  <rect class="hot2" x="4" y="22" width="16" height="30"/>
+  <text class="tm" x="2" y="68">0</text>
+  <g>
+  <rect class="hot" x="22" y="22" width="16" height="30"/><rect class="soft" x="40" y="22" width="16" height="30"/><rect class="hot2" x="58" y="22" width="16" height="30"/>
+  <rect class="hot" x="78" y="22" width="16" height="30"/><rect class="soft" x="96" y="22" width="16" height="30"/><rect class="hot2" x="114" y="22" width="16" height="30"/>
+  <rect class="hot" x="134" y="22" width="16" height="30"/><rect class="soft" x="152" y="22" width="16" height="30"/><rect class="hot2" x="170" y="22" width="16" height="30"/>
+  <rect class="hot" x="190" y="22" width="16" height="30"/><rect class="soft" x="208" y="22" width="16" height="30"/><rect class="hot2" x="226" y="22" width="16" height="30"/>
+  <rect class="hot" x="246" y="22" width="16" height="30"/><rect class="soft" x="264" y="22" width="16" height="30"/><rect class="hot2" x="282" y="22" width="16" height="30"/>
+  <rect class="hot" x="302" y="22" width="16" height="30"/><rect class="soft" x="320" y="22" width="16" height="30"/><rect class="hot2" x="338" y="22" width="16" height="30"/>
+  <rect class="hot" x="358" y="22" width="16" height="30"/><rect class="soft" x="376" y="22" width="16" height="30"/><rect class="hot2" x="394" y="22" width="16" height="30"/>
+  <rect class="hot" x="414" y="22" width="16" height="30"/><rect class="soft" x="432" y="22" width="16" height="30"/><rect class="hot2" x="450" y="22" width="16" height="30"/>
+  <rect class="hot" x="470" y="22" width="16" height="30"/><rect class="soft" x="488" y="22" width="16" height="30"/><rect class="hot2" x="506" y="22" width="16" height="30"/>
+  <rect class="hot" x="526" y="22" width="16" height="30"/><rect class="soft" x="544" y="22" width="16" height="30"/><rect class="hot2" x="562" y="22" width="16" height="30"/>
+  <rect class="hot" x="582" y="22" width="16" height="30"/><rect class="soft" x="600" y="22" width="16" height="30"/><rect class="hot2" x="618" y="22" width="16" height="30"/>
+  <rect class="hot" x="638" y="22" width="16" height="30"/><rect class="soft" x="656" y="22" width="16" height="30"/><rect class="hot2" x="674" y="22" width="16" height="30"/>
+  </g>
+  <rect class="box" x="696" y="22" width="20" height="30"/>
+  <text class="tm" x="40" y="68">1</text><text class="tm" x="96" y="68">2</text><text class="tm" x="152" y="68">3</text><text class="tm" x="208" y="68">4</text><text class="tm" x="264" y="68">5</text><text class="tm" x="320" y="68">6</text><text class="tm" x="376" y="68">7</text><text class="tm" x="432" y="68">8</text><text class="tm" x="488" y="68">9</text><text class="tm" x="540" y="68">10</text><text class="tm" x="596" y="68">11</text><text class="tm" x="652" y="68">12</text><text class="tm" x="694" y="68">cr</text>
+  <rect class="hot" x="4" y="78" width="10" height="10"/><text class="t" x="18" y="87">A drop</text>
+  <rect class="soft" x="78" y="78" width="10" height="10"/><text class="t" x="92" y="87">B groove</text>
+  <rect class="hot2" x="164" y="78" width="10" height="10"/><text class="t" x="178" y="87">C transition (pattern 0 = intro)</text>
+  <text class="tm" x="4" y="12">each block = one 32-step pattern, 2 bars, 3.72 s at ~129 bpm</text>
+</svg>
+</div>
+<pre class="code" data-label="_UPDATE: THE MUSIC DRIVES EVERYTHING">
+function fxfor(p)              -- which effect belongs to pattern p
+ if (p<=0) return 0
+ if (p>=37) return 13
+ return (p-1)\3+1
+end
+
+function _update()
+ local p=stat(54)
+ if p!=lastp then
+  lastp,pf=p,0                 -- pf = frames since this pattern began
+  memcpy(0x3200,sfxbak,0x1100) -- restore pristine sfx (see Music)
+  local t=trof(p)
+  if (t) tr[t].fx()            -- apply this transition's note edits
+ else
+  pf+=1
+ end
+ local n=fxfor(p)
+ if n!=cur then start(n) else fr+=1 end
+ sweep()                       -- filter sweeps in time with the beat
+ if btnp(1) then music(patfor(cur+1))
+ elseif btnp(0) then music(patfor(cur-1)) end
+ if (btnp(4)) showcpu=not showcpu
+end
+</pre>
+<p><code>_draw</code> calls the current effect, resets the draw state, draws the caption, then writes all 16 display-palette entries for the fade (see <a href="#transitions">Transitions</a>). Because the fade happens in the display palette, it works on every effect, including the ones that use the secret colours, with no changes to the effects themselves.</p>
+</section>
+
+<!-- ================= EFFECTS ================= -->
+
+<section id="fx1">
+<h2><span class="num">01</span>Sine scroller</h2>
+<div class="cart">
+  <img src="{{IMG:1}}" alt="Screenshot: a wavy text scroller over dim copper bars">
+  <dl class="spec">
+    <dt>ORIGIN</dt><dd>Early-1980s cracktros; sine and DYCP scrollers on the C64 by the mid-80s</dd>
+    <dt>CLASSIC FORM</dt><dd>Text moves right to left; each character or pixel column follows a sine wave</dd>
+    <dt>PICO-8 TOOLS</dt><dd><code>print</code> control codes, <code>clip</code>, <code>memcpy</code>, vertical <code>tline</code></dd>
+    <dt>PEAK CPU</dt><dd>0.24 of a frame</dd>
+  </dl>
+</div>
+<h3>History</h3>
+<p>The scrolling message is the oldest demo effect and the one nearly every cracktro had: a line of text sliding across the screen carrying greetings, boasts and messages to other groups. On the C64 the smooth horizontal scroll register (<code>$D016</code>) moves the screen by 0–7 pixels, and the code shifts the text a whole character every eighth frame. Coders then made the text move vertically as well: the <em>DYCP</em> ("different Y character position") scroller gave each character its own height on a sine wave, and on the Amiga and ST the wave was often applied to every pixel column for a smooth, liquid motion. Sine scrollers remained a fixture of Amiga cracktros from groups such as Fairlight, Razor 1911 and Red Sector Inc. through the late 1980s.</p>
+<h3>The idea</h3>
+<p>Draw the visible part of the message once into an off-screen strip. Then copy it to the screen one pixel column at a time, moving each column up or down by <code>sin(x + time)</code>. Changing the wavelength and speed of the sine changes the feel completely, from a gentle wave to a whip.</p>
+<h3>Implementation</h3>
+<p>The strip is drawn with the normal font at double size. <code>\^w\^t</code> are P8SCII control codes for "wide" and "tall". Each character advances 8 pixels, so only 18 characters (144 pixels) are ever needed. The text gets a vertical colour gradient by drawing it 12 times, each time clipped to a single row and in a different colour.</p>
+<pre class="code" data-label="STRIP(): TEXT INTO A 16-ROW STRIP">
+function strip(m,pos,row,grad)
+ local px=flr(pos)
+ local i=px\8                        -- first visible character
+ local s="\^w\^t"..sub(m,i+1,i+18)  -- 2x size text
+ local ox=-(px%8)                    -- sub-character pixel offset
+ for r=0,11 do
+  clip(0,row+r,128,1)                -- one row at a time...
+  print(s,ox,row,grad[r+1])          -- ...each in its own colour
+ end
+ clip()
+end
+</pre>
+<p>Each frame the strip is drawn at the top of the screen, copied into the first 16 rows of the sprite sheet with <code>memcpy(0,0x6000,1024)</code> (16 rows × 64 bytes), and the screen is cleared again. Then comes the trick: one <em>vertical</em> <code>tline</code> per screen column. With <code>mdx=0</code> and <code>mdy=1/8</code> it walks straight down the texture, one pixel per screen pixel, starting at a y position that follows two summed sine waves.</p>
+<pre class="code" data-label="FX_SCROLL.DRAW (CORE)">
+for x=0,127 do
+ ys[x]=56+sin(x/180+t*.37)*10
+  +sin(x/61-t*.61)*3
+end
+pal(shadow)                        -- every colour -> dark blue
+for x=0,127 do
+ local y=ys[x]
+ tline(x+2,y+3,x+2,y+18,x/8,0,0,.125)   -- drop shadow
+end
+pal(idt)
+for x=0,127 do
+ local y=ys[x]
+ tline(x,y,x,y+15,x/8,0,0,.125)         -- the text itself
+end
+</pre>
+<h3>Choices</h3>
+<ul class="plain">
+  <li><strong>Two summed sines</strong> (wavelengths 180 and 61 pixels, moving in opposite directions) give a wave that never quite repeats. A single sine looks mechanical.</li>
+  <li><strong>Readability over drama.</strong> The first version used an amplitude of 30 pixels; the text bent so hard it was unreadable. It was reduced to 10 + 3. A scroller exists to be read.</li>
+  <li><strong>The shadow is free.</strong> The same texture drawn through a palette that maps every colour to dark blue, offset by (2,3), separates the text from the busy background.</li>
+  <li><strong>The background is dimmed</strong> by drawing the copper bars through <code>pal(shades[2])</code>, so the text stays the brightest thing on screen.</li>
+</ul>
+<div class="try">
+  <h4>TRY IT</h4>
+  <ol>
+    <li>Change the scroller into a DYCP: make <code>ys[x]</code> depend on <code>x\8</code> instead of <code>x</code>, so whole characters move together.</li>
+    <li>Add a mirror: draw the strip again below the scroller with <code>mdy=-1/8</code>, starting at row 15, through a blue palette.</li>
+    <li>Make the scroll speed (<code>sx+=2</code>) follow a sine so the text speeds up and slows down.</li>
+  </ol>
+</div>
+</section>
+
+<section id="fx2">
+<h2><span class="num">02</span>Raster bars + Kefrens bars</h2>
+<div class="cart">
+  <img src="{{IMG:2}}" alt="Screenshot: horizontal copper bars above a snaking column of vertical bars">
+  <dl class="spec">
+    <dt>ORIGIN</dt><dd>Raster bars: Atari 2600/8-bit and C64, early 1980s. Kefrens bars: named after the Danish Amiga group Kefrens</dd>
+    <dt>CLASSIC FORM</dt><dd>Gradient-coloured horizontal bars bouncing on sine paths; a wavy column built line by line</dd>
+    <dt>PICO-8 TOOLS</dt><dd><code>rectfill</code> per line, <code>sset</code>, <code>memset</code>, <code>memcpy</code> into screen memory</dd>
+    <dt>PEAK CPU</dt><dd>0.11 of a frame</dd>
+  </dl>
+</div>
+<h3>History</h3>
+<p>Raster bars are probably the first true demo effect. Changing the background colour register at the start of each scanline paints horizontal stripes across the screen, including the border area that ordinary graphics could not reach. Change the colours in a gradient (dark, light, white, light, dark) and the stripe looks like a shiny metal tube. On the Amiga these became <em>copper bars</em>, because the Copper could do the colour changes with no CPU time at all, and cracktros stacked a dozen of them, weaving in front of and behind each other.</p>
+<p><em>Kefrens bars</em> take the idea further. Imagine a one-line buffer that is never cleared. On each scanline, draw a short vertical-bar segment into the buffer at a new x position, then show the buffer on that line. Because the old segments stay, the result looks like a twisting 3D column built from bars. It is pure beam racing: the effect exists only because the picture is built one line at a time.</p>
+<h3>Implementation</h3>
+<p>The copper bars are shared by several effects as a background. Each bar has a position on a sine path and a depth taken from the matching cosine. Sorting by depth before drawing makes the bars pass in front of and behind each other.</p>
+<pre class="code" data-label="BARS(): DEPTH-SORTED COPPER BARS">
+ramps={{1,2,8,14,7,14,8,2,1}, {1,13,12,6,7,6,12,13,1}, ...}
+
+function bars(t,n,y0,y1)
+ local b={}
+ local h=(y1-y0-9)/2
+ for i=1,n do
+  local a=t*.23+i/n                  -- evenly spaced around a circle
+  add(b,{y=y0+4+h+sin(a)*h,z=cos(a),
+   r=ramps[(i-1)%#ramps+1]})
+ end
+ -- insertion sort by depth: far bars first
+ for i=2,#b do
+  local j=i
+  while j>1 and b[j-1].z<b[j].z do
+   b[j],b[j-1]=b[j-1],b[j]
+   j-=1
+  end
+ end
+ for e in all(b) do                  -- 9 one-line rectfills per bar
+  local yy=flr(e.y)-4
+  for k=1,9 do
+   rectfill(0,yy,127,yy,e.r[k])
+   yy+=1
+  end
+ end
+end
+</pre>
+<p>The Kefrens bars reproduce the never-cleared line buffer directly. Row 0 of the sprite sheet is the buffer. For each scanline, an 8-pixel gradient is written into the buffer with <code>sset</code>, then the whole 64-byte row is copied straight into that line of screen memory.</p>
+<pre class="code" data-label="FX_RASTER.DRAW: KEFRENS BARS">
+memset(0,0,64)                       -- clear the line buffer once
+for y=62,127 do
+ local x=60+sin(y/97+t*.35)*38
+  +sin(y/41-t*.6)*14
+ for k=0,7 do sset(x+k,0,kef[k+1]) end   -- add a bar segment
+ memcpy(0x6000+y*64,0,64)                -- buffer -> scanline y
+end
+</pre>
+<h3>Choices</h3>
+<ul class="plain">
+  <li>This is the most literal beam-racing effect in the cart: the buffer really is updated between lines, exactly as an Amiga copper list would do it.</li>
+  <li>Writing to screen memory with <code>memcpy</code> bypasses the draw palette and clipping, which is what you want for a raw line copy.</li>
+  <li>The bars use only the standard 16 colours; good ramps come from choosing neighbours carefully (dark blue, purple, red, pink, white).</li>
+</ul>
+<div class="try">
+  <h4>TRY IT</h4>
+  <ol>
+    <li>Give each Kefrens line a different ramp by choosing from <code>ramps</code> with <code>y\16</code>.</li>
+    <li>Make the bars "breathe" by changing their thickness (the 9 in the inner loop) with a sine.</li>
+    <li>Swap the order: draw Kefrens bars first and copper bars on top, clipped to the lower half.</li>
+  </ol>
+</div>
+</section>
+
+<section id="fx3">
+<h2><span class="num">03</span>3D starfield</h2>
+<div class="cart">
+  <img src="{{IMG:3}}" alt="Screenshot: stars streaking outward from the centre">
+  <dl class="spec">
+    <dt>ORIGIN</dt><dd>Space games and early demos on every 8-bit machine</dd>
+    <dt>CLASSIC FORM</dt><dd>Points flying toward the viewer, brighter as they approach</dd>
+    <dt>PICO-8 TOOLS</dt><dd><code>pset</code>, <code>line</code>, tables of objects</dd>
+    <dt>PEAK CPU</dt><dd>0.11 of a frame</dd>
+  </dl>
+</div>
+<h3>History</h3>
+<p>Starfields were everywhere in the early 1980s, from arcade space shooters to the first intros. They come in two kinds: <em>parallax</em> starfields, where layers of dots scroll sideways at different speeds, and <em>3D</em> starfields, where points fly out from the centre. The 3D version is the simplest possible introduction to perspective projection, which is why it appears in so many first demos.</p>
+<h3>The idea</h3>
+<p>Each star has a position (x, y, z). Every frame z decreases, moving the star toward the viewer. To draw it, divide x and y by z: things far away (large z) crowd near the centre, things close (small z) fly toward the edges. That division is all of perspective.</p>
+<pre class="code" data-label="FX_STARS.DRAW">
+local sp=.022+.014*sin(t*.1)         -- speed surges and eases off
+local a=t*.03
+local ca,sa=cos(a),sin(a)            -- slow roll of the whole field
+for s in all(stars) do
+ s.z-=sp
+ if s.z<=.03 then                    -- passed the viewer: respawn far away
+  s.x=rnd(2)-1 s.y=rnd(2)-1
+  s.z=1 s.px=nil
+ end
+ local rx=s.x*ca-s.y*sa              -- 2D rotation
+ local ry=s.x*sa+s.y*ca
+ local px=64+rx/s.z*64               -- perspective divide
+ local py=64+ry/s.z*64
+ local z=s.z
+ local c=z>.7 and 1 or z>.45 and 5
+  or z>.25 and 13 or z>.12 and 6 or 7   -- brighter when closer
+ if s.px then
+  line(s.px,s.py,px,py,c)            -- streak from last position
+ else
+  pset(px,py,c)
+ end
+ s.px,s.py=px,py
+end
+</pre>
+<h3>Choices</h3>
+<ul class="plain">
+  <li><strong>Streaks instead of dots.</strong> Drawing a line from last frame's position to this frame's gives free motion blur, longer for near (fast-moving) stars.</li>
+  <li><strong>Depth cueing with five colours</strong> (dark blue, grey, lavender, light grey, white) reads as distance even on a 16-colour screen.</li>
+  <li><strong>A slow roll and a varying speed</strong> keep 220 identical dots from feeling static.</li>
+</ul>
+<div class="try">
+  <h4>TRY IT</h4>
+  <ol>
+    <li>Steer the field: add a sine to the centre point (64,64) so the viewer seems to turn.</li>
+    <li>Make it a parallax starfield instead: three layers of 2D dots scrolling left at speeds 1, 2 and 4.</li>
+    <li>Turn the stars into a "warp" effect by not clearing the screen and darkening it with <code>pal(shades[1])</code> each frame instead.</li>
+  </ol>
+</div>
+</section>
+
+<section id="fx4">
+<h2><span class="num">04</span>Texture-mapped vector</h2>
+<div class="cart">
+  <img src="{{IMG:4}}" alt="Screenshot: a textured spinning cube above a perspective checkered floor">
+  <dl class="spec">
+    <dt>ORIGIN</dt><dd>Wireframe and filled vectors on the Amiga and ST, late 1980s; texture mapping on the PC, early 1990s</dd>
+    <dt>CLASSIC FORM</dt><dd>A rotating, lit 3D object; here a cube over a mode-7 floor</dd>
+    <dt>PICO-8 TOOLS</dt><dd>Affine <code>tline</code> spans, <code>pal()</code> shading tables, <code>mask(8,8)</code></dd>
+    <dt>PEAK CPU</dt><dd>0.38 of a frame</dd>
+  </dl>
+</div>
+<h3>History</h3>
+<p>Rotating 3D objects became the standard way to show off a machine's maths speed. Wireframe cubes came first, then filled polygons (the Amiga's blitter could fill shapes), then transparent "glenz" vectors, Gouraud shading, and finally texture mapping, where an image is wrapped onto every face. Phenomena's <em>Enigma</em> (Amiga, 1991) is a famous showcase of fast vector graphics from this era. On the PC, texture-mapped objects became the defining effect of mid-1990s demos as CPUs got fast enough to map every pixel.</p>
+<h3>The idea</h3>
+<ol>
+  <li><strong>Rotate</strong> the eight corners of a cube around three axes.</li>
+  <li><strong>Project</strong> each corner to the screen by dividing by depth, as in the starfield.</li>
+  <li><strong>Cull</strong> faces that point away from the viewer.</li>
+  <li><strong>Shade</strong> each visible face by how directly it faces the viewer.</li>
+  <li><strong>Fill</strong> each face as two triangles, interpolating texture coordinates along the edges and drawing one textured span per scanline.</li>
+</ol>
+<h3>Implementation</h3>
+<p>The heart of the effect is a texture-mapped triangle that draws each scanline with one <code>tline</code>. Sort the corners by y; for every scanline, find where it crosses the long edge (top to bottom corner) and the short edge, interpolate the texture coordinates (u, v) at both crossings, and let <code>tline</code> step between them.</p>
+<pre class="code" data-label="TEXTRI(): ONE TLINE PER SCANLINE">
+function textri(a,b,c)                 -- each point = {x,y,u,v}
+ if (a[2]>b[2]) a,b=b,a
+ if (b[2]>c[2]) b,c=c,b
+ if (a[2]>b[2]) a,b=b,a               -- sort by y
+ local y0,y1,y2=a[2],b[2],c[2]
+ for y=max(ceil(y0),0),min(ceil(y2)-1,127) do
+  local f=(y-y0)/(y2-y0)              -- position along the long edge
+  local xa=a[1]+(c[1]-a[1])*f
+  local ua=a[3]+(c[3]-a[3])*f
+  local va=a[4]+(c[4]-a[4])*f
+  local p,q
+  if y<y1 then p,q=a,b f=(y-y0)/(y1-y0)
+  else p,q=b,c f=(y-y1)/(y2-y1) end   -- which short edge?
+  local xb=p[1]+(q[1]-p[1])*f
+  local ub=p[3]+(q[3]-p[3])*f
+  local vb=p[4]+(q[4]-p[4])*f
+  if xa>xb then xa,xb=xb,xa ua,ub=ub,ua va,vb=vb,va end
+  local w=xb-xa
+  if w>0 then
+   local du,dv=(ub-ua)/w,(vb-va)/w    -- texture step per pixel
+   local x0,x1=ceil(xa),ceil(xb)-1
+   if x1>=x0 then
+    local pre=x0-xa                   -- sub-pixel correction
+    tline(x0,y,x1,y,ua+du*pre,va+dv*pre,du,dv)
+   end
+  end
+ end
+end
+</pre>
+<p>Visibility and lighting come from the face normal (the cross product of two edges) and the vector from the camera to the face centre. If they point in opposite directions the face is visible, and the cosine of the angle between them is used for brightness:</p>
+<pre class="code" data-label="CULL + SHADE (INSIDE FX_CUBE.DRAW)">
+local d=nx*mx+ny*my+nz*mz             -- normal . centre
+if d<0 then                           -- facing the camera
+ local l=-d/(sqrt(nx*nx+ny*ny+nz*nz)
+  *sqrt(mx*mx+my*my+mz*mz))           -- cos of the angle, 0..1
+ pal(shades[l>.8 and 0 or l>.55 and 1 or 2])
+ textri(p[1],p[2],p[3])
+ textri(p[1],p[3],p[4])
+end
+</pre>
+<p>The floor is the same idea as a SNES "mode 7" plane: one <code>tline</code> per scanline below the horizon, with a distance that grows as the line approaches the horizon, and the texture step scaled by that distance.</p>
+<pre class="code" data-label="MODE-7 FLOOR">
+for y=64,127 do
+ local z=2048/(y-58)                  -- distance of this scanline
+ local du=z/64                        -- texels per screen pixel
+ pal(shades[y<74 and 3 or y<86 and 2 or y<100 and 1 or 0])  -- fog
+ tline(0,y,127,y,(fu-64*du)/8,(fv+z)/8,du/8,0)
+end
+</pre>
+<h3>Choices</h3>
+<ul class="plain">
+  <li><strong>Automatic winding.</strong> <code>init</code> checks each face's normal against the cube's centre and reverses any face that points inward, so the face list can be typed in any order. This removes the most common bug in first 3D code.</li>
+  <li><strong>Affine, not perspective-correct.</strong> Texture coordinates are interpolated linearly in screen space, which wobbles slightly on large, angled faces, exactly as on the original PlayStation. At this size it is invisible and it is far cheaper.</li>
+  <li><strong>Shading with palette tables</strong> instead of a lighting calculation per pixel: one <code>pal()</code> call per face.</li>
+  <li><strong>The wrap mask is 8×8 tiles</strong> here, because the texture is 64×64 pixels.</li>
+</ul>
+<div class="try">
+  <h4>TRY IT</h4>
+  <ol>
+    <li>Replace the cube with an octahedron (6 vertices, 8 triangular faces). Only the vertex and face lists change.</li>
+    <li>Make a glenz vector: draw the back faces too, through a darker palette, before the front faces.</li>
+    <li>Add Gouraud-style banding by choosing the shade per scanline from the face's y position.</li>
+  </ol>
+</div>
+</section>
+
+<section id="fx5">
+<h2><span class="num">05</span>Plasma</h2>
+<div class="cart">
+  <img src="{{IMG:5}}" alt="Screenshot: flowing bands of colour in blues, whites, yellows and reds">
+  <dl class="spec">
+    <dt>ORIGIN</dt><dd>Amiga and PC demos around 1990–93; synonymous with VGA palette cycling</dd>
+    <dt>CLASSIC FORM</dt><dd>A sum-of-sines field, animated by rotating the palette</dd>
+    <dt>PICO-8 TOOLS</dt><dd>Display palette with secret colours, draw-palette cycling, per-line <code>tline</code></dd>
+    <dt>PEAK CPU</dt><dd>0.35 of a frame</dd>
+  </dl>
+</div>
+<h3>History</h3>
+<p>The plasma is the signature effect of early-1990s PC demos. VGA mode 13h had a 256-colour palette that could be rewritten instantly, so coders drew a field of numbers once and animated it by rotating the colours through it, with no pixels redrawn at all. Future Crew's <em>Second Reality</em> (Assembly '93), whose source code was released in 2013, includes a plasma among its parts. Better plasmas recompute the field each frame from several moving sine waves.</p>
+<h3>The idea</h3>
+<p>For every pixel, add up a few sine waves that depend on x, y and combinations of both. The sum varies smoothly across the screen. Map the sum to a colour index, use a smooth cyclic palette, and rotate the palette every frame. Because each colour slides into its neighbour, the bands appear to flow.</p>
+<h3>Implementation</h3>
+<p>PICO-8 cannot afford to evaluate several sines for 16,384 pixels every frame, so the cart combines both historical approaches. The field is computed once, from lookup tables, and baked into the whole sprite sheet. Every sine is chosen to repeat exactly every 128 pixels, so the texture tiles seamlessly.</p>
+<pre class="code" data-label="FX_PLASMA.INIT: BAKE A TILEABLE FIELD">
+for i=0,127 do
+ s1[i]=sin(i/64)          -- 2 cycles per 128 px
+ s2[i]=sin(i*3/128)       -- 3 cycles
+ s3[i]=cos(i/64)
+ s4[i]=sin(i/128)         -- 1 cycle
+end
+for y=0,127 do
+ for x=0,127 do
+  local v=s1[x]+s2[y]+s3[(x+y)&127]
+   +s4[(x-y)&127]+s2[(x*2+y)&127]   -- diagonal terms break the grid
+  sset(x,y,flr((v+5)*3.2)%16)       -- -5..5 -> two passes through 0..15
+ end
+end
+pal(pramp,1)   -- 16 smooth colours, including secret ones (128+)
+</pre>
+<p>Each frame does two things. It rotates the draw palette by an offset, which is the classic colour cycle. Then it draws the texture one scanline at a time, each line shifted sideways by its own sine. That per-line shift is a Copper-style distortion layered on a PC-style plasma.</p>
+<pre class="code" data-label="FX_PLASMA.DRAW">
+palt(0,false)                 -- colour 0 is part of the plasma
+local o=flr(t*14)
+local c={}
+for i=0,15 do c[i]=(i+o)%16 end
+pal(c)                        -- palette cycle
+local du=.8+.3*sin(t*.11)     -- slowly zoom horizontally
+for y=0,127 do
+ local u=t*9+sin(y/128+t*.21)*18
+  +sin(y/41-t*.33)*5          -- per-line wobble
+ local v=y*.85+t*5+sin(t*.07)*20
+ tline(0,y,127,y,u/8,v/8,du/8,0)
+end
+</pre>
+<h3>Choices</h3>
+<ul class="plain">
+  <li><strong>The palette is the effect.</strong> <code>pramp</code> runs dark blue, blue, cyan, white, light yellow, orange, red, maroon, brown and black, then wraps back. Using six secret colours makes the steps much smoother than the standard 16 allow.</li>
+  <li><strong>Colour 0 is not transparent here</strong> (<code>palt(0,false)</code>), otherwise every pixel whose value is 0 would show the previous frame.</li>
+  <li><strong>Draw palette for cycling, display palette for colours.</strong> Splitting the two means the fade system can still find the plasma's real colours in the display palette.</li>
+  <li>The caption uses colour index 5, because in this effect's display palette index 5 is white.</li>
+</ul>
+<div class="try">
+  <h4>TRY IT</h4>
+  <ol>
+    <li>Change <code>pramp</code> to a fire palette or a greyscale palette and see how much the mood changes.</li>
+    <li>Add a radial term, <code>sin(sqrt(dx*dx+dy*dy)/16)</code>, to the field. Note that it will no longer tile, so draw only the middle of the texture.</li>
+    <li>Remove the palette cycle and keep only the per-line distortion. What remains is a "liquid" image effect.</li>
+  </ol>
+</div>
+</section>
+
+<section id="fx6">
+<h2><span class="num">06</span>Rotozoomer</h2>
+<div class="cart">
+  <img src="{{IMG:6}}" alt="Screenshot: a checkerboard texture with rings and text, rotated and zoomed">
+  <dl class="spec">
+    <dt>ORIGIN</dt><dd>Amiga and PC demos around 1991–93</dd>
+    <dt>CLASSIC FORM</dt><dd>A tiled image spinning and zooming in and out, filling the screen</dd>
+    <dt>PICO-8 TOOLS</dt><dd>Diagonal <code>tline</code> stepping, 16×16-tile wrap mask</dd>
+    <dt>PEAK CPU</dt><dd>0.28 of a frame</dd>
+  </dl>
+</div>
+<h3>History</h3>
+<p>The rotozoomer appeared in Amiga and PC demos in the early 1990s and quickly became a standard part of the repertoire. It looks expensive but it is one of the cheapest full-screen effects there is, and it is the direct ancestor of texture mapping: once you can walk across a texture at any angle, you can map it onto a polygon.</p>
+<h3>The idea</h3>
+<p>Rotating and scaling the <em>texture</em> is the same as rotating and scaling the <em>path</em> you take through it. Moving one pixel right on screen means moving (cos a, sin a) × zoom in the texture. Moving one pixel down means moving (−sin a, cos a) × zoom. So each scanline is a straight line through the texture, and every line is the previous line shifted by the "down" vector.</p>
+<pre class="code" data-label="FX_ROTO.DRAW">
+palt(0,false)
+local a=t*.07                    -- angle (turns)
+local z=1.1+sin(t*.09)*.8        -- texels per pixel: 0.3 .. 1.9
+local du,dv=cos(a)*z,sin(a)*z    -- step for one pixel to the right
+local cu,cv=64+t*20,64+t*8       -- texture point at screen centre
+for y=0,127 do
+ local yy=y-64
+ local u=cu-64*du-yy*dv+sin(y/40+t)*3   -- + a small per-line ripple
+ local v=cv-64*dv+yy*du
+ tline(0,y,127,y,u/8,v/8,du/8,dv/8)
+end
+</pre>
+<h3>Choices</h3>
+<ul class="plain">
+  <li><strong>The centre drifts</strong> (<code>cu, cv</code> grow with time) so the image travels as well as spins. With the 16-tile wrap mask set in <code>start()</code>, the coordinates can grow forever.</li>
+  <li><strong>The texture has strong, recognisable features</strong> (rings, a checkerboard, text) so the eye can follow the rotation. A random texture would look like noise.</li>
+  <li><strong>The ripple term</strong> is one extra sine per scanline: a reminder that every line of a tline-drawn effect can be bent for free.</li>
+</ul>
+<div class="try">
+  <h4>TRY IT</h4>
+  <ol>
+    <li>Make the zoom negative for a moment. What happens, and why?</li>
+    <li>Turn it into a "rotating floor" by multiplying <code>du, dv</code> per line by a perspective factor such as <code>64/(y+8)</code>.</li>
+    <li>Use the copper bars as the texture: draw <code>bars()</code> before the <code>memcpy</code> in <code>init</code>.</li>
+  </ol>
+</div>
+</section>
+
+<section id="fx7">
+<h2><span class="num">07</span>Sine bobs</h2>
+<div class="cart">
+  <img src="{{IMG:7}}" alt="Screenshot: shaded balls in three colours arranged on a looping path">
+  <dl class="spec">
+    <dt>ORIGIN</dt><dd>Amiga "blitter objects", mid-to-late 1980s</dd>
+    <dt>CLASSIC FORM</dt><dd>Many shaded balls following Lissajous curves, often in huge numbers</dd>
+    <dt>PICO-8 TOOLS</dt><dd><code>sspr</code> scaling, per-sprite <code>pal()</code> recolouring, depth sort</dd>
+    <dt>PEAK CPU</dt><dd>0.17 of a frame</dd>
+  </dl>
+</div>
+<h3>History</h3>
+<p>A <em>bob</em> (blitter object) is a software sprite drawn by the Amiga's blitter. Hardware sprites were limited to eight per line, so demos used the blitter to throw dozens or hundreds of balls around the screen on sine paths. The famous "unlimited bobs" trick draws one bob per frame into a set of rotating screen buffers that are never cleared, so the trail looks like an endless snake of objects for the cost of one.</p>
+<h3>The idea</h3>
+<p>Place N objects along a parametric curve: object i sits at parameter i/N, with x and y each a sine of that parameter at different frequencies (a Lissajous figure). Add time to the parameters to make the figure move and morph. Give each object a depth from a third sine, sort by depth, and draw far objects first and smaller.</p>
+<pre class="code" data-label="FX_BOBS.DRAW (CORE)">
+for i=0,n-1 do
+ local a=i/n
+ add(b,{sin(a*2+t*.11)*40+sin(a*3-t*.07)*12,   -- x
+  cos(a*3+t*.13)*34,                            -- y
+  sin(a*2+t*.17),                               -- depth -1..1
+  i%3+1})                                       -- colour set
+end
+-- (insertion sort on depth)
+for e in all(b) do
+ local s=10+e[3]*5                 -- 5..15 px: nearer = bigger
+ pal(idt) pal(bobset[e[4]])        -- recolour red ball to blue/green
+ sspr(0,0,16,16,64+e[1]-s/2,60+e[2]-s/2,s,s)
+end
+</pre>
+<h3>Choices</h3>
+<ul class="plain">
+  <li><strong>One sprite, three colours.</strong> The ball is drawn once at startup with four nested <code>circfill</code>s (dark, mid, light, highlight). <code>pal()</code> swaps its red ramp for blue or green per bob, so there is no need for three sprites.</li>
+  <li><strong><code>sspr</code> scales the sprite</strong> to fake depth; PICO-8 does the scaling in native code.</li>
+  <li><strong>Insertion sort</strong> is ideal here: the order barely changes between frames, so the sort does almost no work.</li>
+</ul>
+<div class="try">
+  <h4>TRY IT</h4>
+  <ol>
+    <li>Recreate "unlimited bobs": stop calling <code>cls()</code>, draw one bob per frame, and see how far you can take it.</li>
+    <li>Change the frequency ratios (2, 3) to (3, 4) or (5, 4) for different Lissajous shapes.</li>
+    <li>Add a shadow: draw every bob first as a dark ellipse squashed onto a "floor" line.</li>
+  </ol>
+</div>
+</section>
+
+<section id="fx8">
+<h2><span class="num">08</span>Logo wobbler</h2>
+<div class="cart">
+  <img src="{{IMG:8}}" alt="Screenshot: a chunky gradient logo bending sideways, reflected in rippling water">
+  <dl class="spec">
+    <dt>ORIGIN</dt><dd>C64 and Amiga intros; per-line changes to the horizontal scroll register</dd>
+    <dt>CLASSIC FORM</dt><dd>A group logo that bends and waves sideways, line by line</dd>
+    <dt>PICO-8 TOOLS</dt><dd>Per-line <code>tline</code> offsets, <code>sspr</code> scaling, <code>clip</code> gradients, palette for the reflection</dd>
+    <dt>PEAK CPU</dt><dd>0.26 of a frame</dd>
+  </dl>
+</div>
+<h3>History</h3>
+<p>Every group had a logo, and every intro tried to make it move. The cheapest way was to change the horizontal scroll position on every scanline: on the C64 by writing to <code>$D016</code> from a raster interrupt, on the Amiga by having the Copper change the bitplane scroll register each line. The logo itself never changes in memory; each line is just shown from a slightly different position. Bend the offsets along a sine and the logo waves like a flag. The same trick, with the lines read upside down, produces water reflections.</p>
+<h3>Implementation</h3>
+<p>The logo is built once at startup. The text is printed tiny (4×5-pixel font), copied into the bottom of the sprite sheet, scaled up 4× with <code>sspr</code>, and coloured with a different palette entry on each row by clipping to one row at a time. A dark copy offset by (3,3) gives it depth. The finished 50-row logo is copied into the top of the sheet as the texture.</p>
+<pre class="code" data-label="FX_WOBBLE.INIT: BUILD A CHUNKY GRADIENT LOGO">
+print("oldskool",0,0,7)
+print("pico-8",0,8,7)
+memcpy(0x1c00,0x6000,1024)      -- tiny text -> sheet rows 112-127
+cls()
+pal(7,1)                         -- shadow pass
+sspr(0,112,32,5,3,5,124,20)
+sspr(0,120,24,5,19,29,96,20)
+for r=0,19 do                    -- 20 rows, one colour each
+ clip(0,2+r,128,1)
+ pal(7,lg1[r+1])
+ sspr(0,112,32,5,0,2,124,20)
+ clip(0,26+r,128,1)
+ pal(7,lg2[r+1])
+ sspr(0,120,24,5,16,26,96,20)
+end
+clip() pal(idt)
+memcpy(0,0x6000,50*64)           -- finished logo -> texture rows 0-49
+</pre>
+<p>Drawing is one <code>tline</code> per logo row, each starting at its own x offset. The reflection reads the same rows in reverse order, squashed slightly, through a palette that turns every colour into blue, with ripples that grow toward the bottom.</p>
+<pre class="code" data-label="FX_WOBBLE.DRAW">
+local amp=6+sin(t*.07)*6         -- wobble fades in and out
+for y=0,49 do
+ local o=sin(y/50+t*.4)*amp
+  +sin(y/9-t*.9)*amp*.3          -- slow bend + fast shimmer
+ tline(o,y+12,o+127,y+12,0,y/8,.125,0)
+end
+pal(wpal)                        -- water colours
+for y=0,55 do
+ local sy=49-y*.9+sin(y/6+t*1.7)*1.2   -- upside down + vertical ripple
+ if sy>=0 then
+  local o=sin(y/7+t*1.3)*(1+y/12)      -- ripples grow with depth
+  tline(o,72+y,o+127,72+y,0,sy/8,.125,0)
+ end
+end
+</pre>
+<h3>Choices</h3>
+<ul class="plain">
+  <li><strong>Chunky pixels on purpose.</strong> Scaling the tiny font 4× gives the blocky look of 1980s logos, and the per-row gradient (white to yellow, orange, red and purple) is a classic "chrome" treatment.</li>
+  <li><strong>Transparency comes free:</strong> colour 0 in the texture is transparent to <code>tline</code>, so the copper bars show through the gaps in the letters.</li>
+  <li><strong>The reflection uses the same texture</strong> and no extra memory: only the read direction and the palette change.</li>
+</ul>
+<div class="try">
+  <h4>TRY IT</h4>
+  <ol>
+    <li>Make the logo stretch vertically: read row <code>y*0.8</code> on some frames and <code>y*1.2</code> on others.</li>
+    <li>Swap the copper-bar background for the plasma texture and draw the logo over it.</li>
+    <li>Put your own group name in the logo. How long can it be before it no longer fits at 4×?</li>
+  </ol>
+</div>
+</section>
+
+<section id="fx9">
+<h2><span class="num">09</span>Tunnel</h2>
+<div class="cart">
+  <img src="{{IMG:9}}" alt="Screenshot: a textured tunnel receding to a dark centre">
+  <dl class="spec">
+    <dt>ORIGIN</dt><dd>PC demos and intros, early-to-mid 1990s</dd>
+    <dt>CLASSIC FORM</dt><dd>Flying down an endless textured tube</dd>
+    <dt>PICO-8 TOOLS</dt><dd>Lookup tables, <code>poke</code> into the sprite sheet as a framebuffer, 2× <code>sspr</code></dd>
+    <dt>PEAK CPU</dt><dd>0.58 of a frame (the heaviest effect)</dd>
+  </dl>
+</div>
+<h3>History</h3>
+<p>The texture-mapped tunnel is a PC classic and one of the best examples of the most important idea in demo coding: <em>precompute everything that does not change</em>. It became a staple of 1990s intros, including tiny 4K ones, because the core loop is only a few instructions per pixel.</p>
+<h3>The idea</h3>
+<p>For each screen pixel, calculate two things once: its <strong>angle</strong> around the centre (which becomes the texture's u coordinate) and the inverse of its <strong>distance</strong> from the centre (which becomes v: pixels near the centre are far down the tunnel). Store both in tables. Each frame, every pixel just looks up its texture colour at <code>(u + rotation, v + forward motion)</code>. There is no trigonometry in the per-frame loop at all.</p>
+<pre class="code" data-label="FX_TUNNEL.INIT: THE LOOKUP TABLES">
+for y=0,63 do
+ for x=0,63 do
+  local dx,dy=x-31.5,y-31.5
+  local d=sqrt(dx*dx+dy*dy)
+  local i=y*64+x
+  tun_u[i]=flr(atan2(dx,dy)*128)&63   -- angle: wraps the texture twice
+  tun_v[i]=flr(320/d)                  -- depth: 1/distance
+  tun_f[i]=max(0,flr(7-d/3.2))         -- fog: darker toward the centre
+ end
+end
+</pre>
+<p>The tunnel is drawn at 64×64 and scaled up 2×. The cart writes the pixels straight into the sprite sheet with <code>poke</code>, two pixels per byte (left pixel in the low four bits), then draws the sheet to the screen with one <code>sspr</code> call. The sheet becomes a back buffer.</p>
+<pre class="code" data-label="FX_TUNNEL.DRAW">
+local tu,tv=flr(t*12),flr(t*48)              -- rotate and fly forward
+local tx,uu,vv,ff,rp=tex,tun_u,tun_v,tun_f,tramp   -- locals are faster
+for y=0,63 do
+ local r=y*64
+ for x=0,62,2 do
+  local i=r+x
+  local c1=rp[max(0,tx[((vv[i]+tv)&63)*64+((uu[i]+tu)&63)]-ff[i])]
+  i+=1
+  local c2=rp[max(0,tx[((vv[i]+tv)&63)*64+((uu[i]+tu)&63)]-ff[i])]
+  poke(r+x\2,c1|(c2<<4))                     -- two pixels per byte
+ end
+end
+sspr(0,0,64,64,0,0,128,128)
+</pre>
+<h3>Choices</h3>
+<ul class="plain">
+  <li><strong>Half resolution.</strong> 4,096 pixels per frame instead of 16,384 keeps this effect under 0.6 of a frame. Chunky pixels suit the oldskool look anyway.</li>
+  <li><strong>Brightness, not colour, in the texture.</strong> The texture stores levels (4, 6, 7). Fog is a subtraction (<code>level − fog</code>), and a ramp table turns the result into a colour. One subtraction gives depth shading.</li>
+  <li><strong>Copying tables to locals</strong> (<code>local tx,uu,... = tex,...</code>) avoids a global lookup on every access, a cheap and important Lua optimisation.</li>
+  <li><strong>The first version was washed out to white</strong> near the walls. The ramp was changed to blues and purples and the fog made stronger. Always look at your frames.</li>
+</ul>
+<div class="try">
+  <h4>TRY IT</h4>
+  <ol>
+    <li>Make the tunnel bend: offset <code>tu</code> and <code>tv</code> by a sine of <code>y</code>, or move the centre of the tables.</li>
+    <li>Change <code>tun_v</code> to <code>flr(32*d/8)</code>. You now have a "flower" effect instead of a tunnel.</li>
+    <li>Use <code>flr(atan2(dx,dy)*64)</code>: one texture repeat around the circle instead of two. What changes?</li>
+  </ol>
+</div>
+</section>
+
+<section id="fx10">
+<h2><span class="num">10</span>Twister</h2>
+<div class="cart">
+  <img src="{{IMG:10}}" alt="Screenshot: a striped column twisting down the screen">
+  <dl class="spec">
+    <dt>ORIGIN</dt><dd>Amiga and Atari ST demos</dd>
+    <dt>CLASSIC FORM</dt><dd>A square pillar whose rotation changes down its height</dd>
+    <dt>PICO-8 TOOLS</dt><dd>Per-scanline rotation, horizontal <code>tline</code> spans, shading through <code>pal()</code></dd>
+    <dt>PEAK CPU</dt><dd>0.31 of a frame</dd>
+  </dl>
+</div>
+<h3>History</h3>
+<p>The twister is another effect that only exists because pictures are drawn line by line. Each scanline shows a horizontal slice of a rotating square pillar, and the rotation angle changes a little from one line to the next, so the pillar appears to twist. It was popular on the 16-bit machines because it needs only a few multiplications per line.</p>
+<h3>The idea</h3>
+<p>Look at a square from above. Its four corners lie on a circle. Seen from the front, each corner's x position is <code>centre + sin(angle + k/4) × radius</code>. Adjacent corners whose x positions increase from left to right bound a face that points toward the viewer, so draw that face as a span between them. Vary the angle with y and the pillar twists.</p>
+<pre class="code" data-label="FX_TWIST.DRAW (CORE)">
+for y=0,127 do
+ local a=t*.13+sin(y/256+t*.09)*.45     -- twist amount varies down the screen
+ local cx=64+sin(y/170+t*.21)*16        -- and the pillar sways
+ for f=0,3 do xs[f]=cx+sin(a+f/4)*26 end
+ for f=0,3 do
+  local x1,x2=xs[f],xs[(f+1)%4]
+  local w=x2-x1
+  if w>.5 then                          -- visible face
+   pal(shades[w>30 and 0 or w>20 and 1
+    or w>9 and 2 or 3])                 -- narrow = turned away = darker
+   tline(x1,y,x2,y,f*2,(y+t*30)/8,2/w,0)
+  end
+ end
+end
+</pre>
+<h3>Choices</h3>
+<ul class="plain">
+  <li><strong>Lighting from width.</strong> A face seen straight on is widest; one turning away gets narrower. Using the span width to choose a shade table gives convincing lighting for no extra maths.</li>
+  <li><strong>Four textures side by side.</strong> Each face has its own 16-pixel-wide striped texture (red, blue, green, gold). <code>mx=f*2</code> picks the face's texture and <code>mdx=2/w</code> stretches its 2 tiles across the span.</li>
+  <li><strong>Texture scrolls vertically</strong> with <code>(y+t*30)/8</code>, so the stripes climb the pillar like a barber's pole.</li>
+</ul>
+<div class="try">
+  <h4>TRY IT</h4>
+  <ol>
+    <li>Make it a triangle (three corners, <code>f/3</code>) or a hexagon (six).</li>
+    <li>Draw two twisters side by side with opposite twist directions.</li>
+    <li>Make the radius vary with y so the pillar bulges like a vase.</li>
+  </ol>
+</div>
+</section>
+
+<section id="fx11">
+<h2><span class="num">11</span>Fire</h2>
+<div class="cart">
+  <img src="{{IMG:11}}" alt="Screenshot: flames rising from the bottom, burning the word FIRE">
+  <dl class="spec">
+    <dt>ORIGIN</dt><dd>PC demos and intros of the early 1990s; famously in the PlayStation port of Doom</dd>
+    <dt>CLASSIC FORM</dt><dd>A heat buffer that rises, cools and is mapped through a fire palette</dd>
+    <dt>PICO-8 TOOLS</dt><dd>Lua heat table, secret-colour display palette, <code>poke</code> to sheet + scaled <code>sspr</code></dd>
+    <dt>PEAK CPU</dt><dd>0.58 of a frame</dd>
+  </dl>
+</div>
+<h3>History</h3>
+<p>The fire effect is a cellular automaton: every cell of a heat buffer becomes the average of the cells just below it, minus a little cooling. Random hot spots along the bottom row feed it. It was a favourite in small PC intros because the whole simulation is a few lines of code. The PlayStation port of Doom used a version of it on its title screen; Fabien Sanglard's article "How DOOM fire was done" (2018) is an excellent walk-through.</p>
+<h3>The idea</h3>
+<p>Heat flows upward. If each cell takes the average of the three cells below it and the one two rows below, flames spread sideways a little and rise. Multiplying by slightly less than 1 cools them, so they fade with height. Random values along the bottom keep the flames flickering. A palette from black through dark red, orange and yellow to white turns heat into flame.</p>
+<pre class="code" data-label="FX_FIRE.DRAW">
+for x=0,fw-1 do                      -- fuel: random hot and cold spots
+ local v=rnd()<.55 and 15 or 2
+ f[b+x]=v f[b+fw+x]=v
+end
+if t%4<2.5 then                      -- the word "fire!" burns in pulses
+ for i in all(fmask) do f[i]=12+rnd(3) end
+end
+for y=0,fh-1 do                      -- rise and cool
+ local r=y*fw
+ for x=1,fw-2 do
+  local i=r+x+fw
+  f[r+x]=(f[i-1]+f[i]+f[i+1]+f[i+fw])*.238
+ end
+end
+for y=0,fh-1 do                      -- heat 0..15 -> pixels in the sheet
+ local r=y*fw
+ for x=0,fw-1,2 do
+  poke(r+x\2,flr(f[r+x])|(flr(f[r+x+1])<<4))
+ end
+end
+cls()
+sspr(0,0,fw,fh,0,128-fh*2,128,fh*2)  -- 64x50 -> 128x100
+</pre>
+<h3>Choices</h3>
+<ul class="plain">
+  <li><strong>Heat is stored as the colour index.</strong> Heat values 0–15 are written directly as pixels, and the display palette maps each index to a fire colour, eight of them secret colours (dark maroons, burnt orange, pale yellow).</li>
+  <li><strong>The cooling factor 0.238</strong> (just under ¼) decides the flame height. At 0.25 the fire never cools and fills the screen; at 0.22 it barely rises. Small constants like this are worth tuning by eye.</li>
+  <li><strong>Burning text</strong>: the word is printed once at startup, its pixels are recorded with <code>pget</code>, and those cells are set hot during pulses. Any shape can be set on fire this way.</li>
+  <li>The buffer is 64 cells wide so that a buffer row has the same 64-byte stride as a sprite sheet row, which keeps the addressing simple.</li>
+</ul>
+<div class="try">
+  <h4>TRY IT</h4>
+  <ol>
+    <li>Use the Doom variant: copy each cell up with a random sideways shift instead of averaging. Compare the look.</li>
+    <li>Set the bobs from effect 7 on fire by making their positions hot.</li>
+    <li>Make a "blue fire" or "green slime" by changing only the display palette.</li>
+  </ol>
+</div>
+</section>
+
+<section id="fx12">
+<h2><span class="num">12</span>Voxel landscape</h2>
+<div class="cart">
+  <img src="{{IMG:12}}" alt="Screenshot: hills, a river and a snowy peak under a pink sky">
+  <dl class="spec">
+    <dt>ORIGIN</dt><dd>NovaLogic's Comanche (1992); voxel demos on the PC soon after</dd>
+    <dt>CLASSIC FORM</dt><dd>Flying low over a height-mapped terrain</dd>
+    <dt>PICO-8 TOOLS</dt><dd>Heightmap and colour tables, front-to-back column ray march, <code>rectfill</code> spans</dd>
+    <dt>PEAK CPU</dt><dd>0.39 of a frame</dd>
+  </dl>
+</div>
+<h3>History</h3>
+<p>In 1992 NovaLogic's helicopter game <em>Comanche: Maximum Overkill</em> showed detailed, smooth terrain on ordinary PCs, years before 3D cards. It used a "voxel space" renderer: the landscape is a 2D heightmap plus a 2D colour map, and the screen is drawn as vertical columns. Demo coders adopted it straight away (Tim Clarke's <em>Mars</em> demo from 1993 is a well-known example). Sebastian Macke's open-source <em>VoxelSpace</em> project explains the algorithm in a few dozen lines, and this effect follows its approach.</p>
+<h3>The idea</h3>
+<p>Walk outward from the camera in steps of increasing distance. At each distance, take a horizontal line across the view, sample the heightmap at 64 points along it, and project each height to a screen y. Draw from that y down to the highest point already drawn in that column, then remember the new top. Because near terrain is drawn first, anything hidden behind it is skipped automatically. This per-column record of the highest drawn point is a <em>y-buffer</em>.</p>
+<pre class="code" data-label="FX_VOXEL.DRAW (CORE)">
+for i=0,63 do yb[i]=128 end          -- nothing drawn yet in any column
+local z,dz=1.5,.5
+while z<56 do
+ local lx=vx+ca*z+sa*z               -- left end of this distance slice
+ local ly=vy+sa*z-ca*z
+ local dx,dy=-sa*z/32,ca*z/32        -- step to the next column
+ local iz=60/z                       -- perspective scale
+ local far=z>38
+ for i=0,63 do
+  local k=(flr(ly)&63)*64+(flr(lx)&63)   -- wrap the 64x64 map
+  local hs=(vh-hm[k])*iz+44          -- projected height (44 = horizon)
+  local yy=yb[i]
+  if hs<yy then                      -- visible above what's drawn
+   rectfill(i*2,hs,i*2+1,yy-1,far and cmf[k] or cm[k])
+   yb[i]=hs
+  end
+  lx+=dx ly+=dy
+ end
+ z+=dz dz+=.07                       -- steps get longer with distance
+end
+</pre>
+<h3>Choices</h3>
+<ul class="plain">
+  <li><strong>A procedural, tileable heightmap.</strong> Summed sines whose frequencies divide 64 make a 64×64 map that wraps seamlessly, so the camera can fly forever. Heights below 8 are flattened into water.</li>
+  <li><strong>Colour from height and slope.</strong> Height bands pick water, sand, grass, forest, rock or snow; comparing each height with its neighbour picks a lit or shaded variant, which gives the hills form.</li>
+  <li><strong>Growing step size</strong> (<code>dz+=.07</code>): distant terrain needs less detail, which cuts the work to about 30 slices.</li>
+  <li><strong>Fog</strong> swaps in a duller colour table for the farthest slices, and the camera height eases toward the ground height so the flight is smooth.</li>
+  <li><strong>2-pixel columns</strong> (64 rays instead of 128) halve the cost with little visible loss.</li>
+</ul>
+<div class="try">
+  <h4>TRY IT</h4>
+  <ol>
+    <li>Let the player steer with the arrow keys by changing <code>a</code>.</li>
+    <li>Add a "tilt" by adding <code>i*slope</code> to <code>hs</code>, as Comanche did when banking.</li>
+    <li>Replace the sine terrain with a heightmap drawn in the sprite editor and read with <code>sget</code>.</li>
+  </ol>
+</div>
+</section>
+
+<!-- ================= SHOW ================= -->
+
+<section id="credits">
+<h2>Title &amp; credits</h2>
+<div class="figrow">
+  <figure><img class="shot" src="{{IMG:title}}" alt="Title screen"><figcaption>The title plays over the intro, which swells in from silence.</figcaption></figure>
+  <figure><img class="shot" src="{{IMG:credits}}" alt="Credits page with two scrollers"><figcaption>The credits: two slow scrollers for thanks and greetings.</figcaption></figure>
+</div>
+<p>The credits reuse <code>strip()</code> from the sine scroller to draw two messages into rows 0–15 and 16–31 of the sprite sheet in one frame, then draw both with vertical <code>tline</code>s. The second scroller reads the texture from <code>my=2</code> (16 pixels down). To keep them readable, the amplitude is only 4 pixels with a long wavelength, the colours are mostly white and light blue, and the background is quiet: slow lines and a few drifting stars.</p>
+<p>The names are kept in two plain Lua lists near the top of the credits tab, so anyone can edit them without touching the drawing code:</p>
+<pre class="code" data-label="EDIT THESE">
+thanks={
+ "produt1ve",
+ "oathorse",
+ ...
+}
+shouts={
+ "revision",
+ "pouet",
+ ...
+}
+</pre>
+<div class="note"><strong>LOWERCASE!</strong>In the PICO-8 editor, lowercase letters display as normal capitals and uppercase letters as a small "puny" font. Type names in lowercase unless you want the small font.</div>
+</section>
+
+<section id="music">
+<h2>Music &amp; sync</h2>
+<p>A demo is half sound. The soundtrack is generated by a Python script, <code>tools/build_music.py</code>, which writes the cart's <code>__sfx__</code> and <code>__music__</code> sections. Generating music from code makes it easy to keep 12 segments consistent while giving each one its own variation, and the script documents the design in one place.</p>
+<h3>How PICO-8 stores sound</h3>
+<p>Each of the 64 SFX is 32 notes plus four header bytes (filter flags, speed, loop start, loop end). Each note is 16 bits: pitch (6 bits), waveform (3), volume (3) and effect (3). In the <code>.p8</code> file a note is five hex digits:</p>
+<pre class="code" data-label="BUILD_MUSIC.PY: WRITING AN SFX">
+def sfx(notes, speed=SPEED, f=0):
+    s = "%02x%02x0000" % (f, speed)        # filters, speed, loop start/end
+    for i in range(32):
+        p, w, v, fx = notes.get(i, (0, 0, 0, 0))
+        s += "%02x%x%x%x" % (p, w, v, fx)  # pitch, wave, volume, effect
+    return s
+</pre>
+<p>A music pattern names one SFX per channel. The demo uses speed 14 (about 129 bpm, with a step as a 16th note) so one 32-step pattern is two bars, 3.72 seconds.</p>
+<h3>An energy arc</h3>
+<p>The music starts ambient and ends as full techno. Segments 1 and 2 have only pads, a drone, a soft offbeat bass and two-note melodies with echoes. Drums arrive gradually (soft kick, quiet clap, full snare backbeat, 16th-note ghost hats, open hats, metallic "clank" hits, double claps). Bass lines go from a triangle-wave drone to rolling saw lines to acid-style 16ths with slides. Leads go from long notes to 3-3-2 stab riffs, gated arpeggios, call-and-response phrases and finally a polyrhythmic riff with octave jumps. A recording of the whole run measured the groove's loudness roughly doubling and its high-frequency noise roughly quadrupling between segment 1 and segment 12.</p>
+<h3>Filter sweeps by poking memory</h3>
+<p>Byte 64 of each SFX holds its filter settings: noise and buzz flags, then detune, reverb and dampen, each 0–2, packed in base 3 (<code>flags + detune×8 + reverb×24 + dampen×72</code>). Dampen is a low-pass filter. The cart changes it while the music plays, in time with the beat, so the bass "wahs" and the lead opens up after each drop:</p>
+<pre class="code" data-label="SETDAMP() AND PART OF SWEEP()">
+function setdamp(id,l)
+ local a=0x3200+id*68+64
+ poke(a,peek(a)%72+l*72)       -- keep other flags, set dampen 0-2
+end
+...
+local q=(e>=9 and s\2 or b)%4  -- per beat, or per 8th later on
+setdamp(bs(e),max(lo,({0,1,2,1})[q+1]))   -- wah on the bass
+</pre>
+<p>Before relying on this, the effect was measured: a test cart recorded a sustained note while switching dampen from 0 to 2, and the high-frequency energy of the recording fell by about 60% within a beat.</p>
+</section>
+
+<section id="transitions">
+<h2>Transitions &amp; fades</h2>
+<p>Each change of effect lands on a beat drop, and each build-up into a drop uses a different techno trope. With 64 SFX slots there is no room for 13 separate build-up recordings, so the cart edits notes in memory instead. At startup it copies all SFX memory to upper memory (<code>memcpy(0x8000,0x3200,0x1100)</code>). On every pattern change it copies that pristine version back, and if the new pattern is a transition, it runs that transition's script, which rewrites the notes of the segment's own drums, bass and lead.</p>
+<pre class="code" data-label="THE NOTE TOOLKIT (EXCERPT)">
+function nrd(n,i)                         -- read note i of sfx n
+ local v=peek2(0x3200+n*68+i*2)
+ return {v&63,(v>>6)&7,(v>>9)&7,(v>>12)&7}   -- pitch, wave, vol, fx
+end
+function tcut(ids,a,b) ...                -- silence steps a..b
+function tvol(ids,a,b,v0,v1) ...          -- volume ramp
+function tpit(ids,a,b,d0,d1) ...          -- pitch ramp
+function trep(ids,src,len,a,b,dp) ...     -- beat repeat (stutter)
+function tslow(ids,a,b) ...               -- tape stop (half speed)
+function tgate(ids,a,b,on,per) ...        -- trance gate
+</pre>
+<div class="tablewrap">
+<table>
+  <thead><tr><th class="num">#</th><th>Into</th><th>Trope</th><th>Fade</th></tr></thead>
+  <tbody>
+    <tr><td class="num">0</td><td>intro → 1</td><td>Swell in from silence</td><td>black</td></tr>
+    <tr><td class="num">1</td><td>1 → 2</td><td>Tone glides down, filter closes, fade away</td><td>white</td></tr>
+    <tr><td class="num">2</td><td>2 → 3</td><td>Drop to silence, swell back in, short gap</td><td>black</td></tr>
+    <tr><td class="num">3</td><td>3 → 4</td><td>Beat-repeat stutter: 4, 2, then 1-step slices</td><td>white</td></tr>
+    <tr><td class="num">4</td><td>4 → 5</td><td>Breakdown: drums out, snare roll, noise riser, filter opens</td><td>black</td></tr>
+    <tr><td class="num">5</td><td>5 → 6</td><td>Tape stop: everything slows and pitches down</td><td>white</td></tr>
+    <tr><td class="num">6</td><td>6 → 7</td><td>Kick roll, long riser, hats speed up</td><td>black</td></tr>
+    <tr><td class="num">7</td><td>7 → 8</td><td>Trance gate chop and downlifter</td><td>white</td></tr>
+    <tr><td class="num">8</td><td>8 → 9</td><td>Fake drop: two beats of total silence (screen blacks out), then a roll</td><td>black</td></tr>
+    <tr><td class="num">9</td><td>9 → 10</td><td>Lead stutter rising in pitch, bass climbs</td><td>white</td></tr>
+    <tr><td class="num">10</td><td>10 → 11</td><td>Cut to silence, everything swells back</td><td>black</td></tr>
+    <tr><td class="num">11</td><td>11 → 12</td><td>The big one: kick and snare rolls at full volume, bass climbs an octave</td><td>white</td></tr>
+    <tr><td class="num">12</td><td>12 → credits</td><td>Long sweep out to silence</td><td>black</td></tr>
+  </tbody>
+</table>
+</div>
+<pre class="code" data-label="ONE ENTRY IN THE TRANSITION TABLE">
+-- 5 tape stop
+{w=true,fs=16,fe=31,fx=function()
+ local i={kk(5),pb(5),bs(5),ld(5)}   -- this segment's kick, perc, bass, lead
+ tslow(i,16,31)                       -- second bar plays at half speed
+ tpit(i,16,31,0,-18)                  -- while dropping 18 semitones
+ tvol(i,22,31,1,0)                    -- and fading out
+end},
+</pre>
+<h3>Fading through white or black</h3>
+<div class="figrow">
+  <figure><img class="shot" src="{{IMG:fadew}}" alt="An effect partly faded to white"><figcaption>Partway into a fade to white.</figcaption></figure>
+  <figure><img class="shot" src="{{IMG:fadeb}}" alt="An effect partly faded to black"><figcaption>Partway into a fade to black.</figcaption></figure>
+</div>
+<p>Each transition entry says whether to fade via white (<code>w=true</code>) or black, and on which steps the fade starts and ends (<code>fs</code>, <code>fe</code>). Every frame, <code>fadestate()</code> works out a level from 0 to 5 from the music position, and <code>_draw</code> rewrites all 16 display-palette entries by stepping each of the effect's own colours that many times toward white (or black) through a lookup table. After the drop, the new effect fades back in over 12 frames from the same colour. Because only the display palette changes, the fade costs 16 <code>pal()</code> calls a frame and works on every effect unchanged.</p>
+<pre class="code" data-label="FADEC(): ONE COLOUR, K STEPS TOWARD WHITE OR BLACK">
+function fadec(c,k,blk)
+ if (k>=5) return blk and 0 or 7
+ for i=1,k do
+  if blk then
+   c=c>=128 and dkx[c-128] or dk[c]   -- darker (secret colours too)
+  else
+   c=c>=128 and ltx[c-128] or lt[c]   -- lighter
+  end
+ end
+ return c
+end
+</pre>
+</section>
+
+<section id="testing">
+<h2>Testing a demo</h2>
+<p>A demo is judged by how it looks and sounds, so the cart includes a test mode that can be checked without watching it. Setting <code>autotest=true</code> makes the cart:</p>
+<ul class="plain">
+  <li>log every pattern change, with the music step and time, using <code>printh</code> to a text file;</li>
+  <li>record the peak <code>stat(1)</code> CPU use of each effect;</li>
+  <li>dump chosen frames as text (one hex digit per pixel, plus the display palette), which a small Python script turns into PNGs (the screenshots in this guide were made this way);</li>
+  <li>record the soundtrack to a WAV file with <code>extcmd("audio_rec")</code>, which another script measures for loudness and noise per beat.</li>
+</ul>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Effect</th><th class="num">Peak CPU</th><th>Effect</th><th class="num">Peak CPU</th></tr></thead>
+  <tbody>
+    <tr><td>1 sine scroller</td><td class="num">0.24</td><td>7 sine bobs</td><td class="num">0.17</td></tr>
+    <tr><td>2 raster + kefrens</td><td class="num">0.11</td><td>8 logo wobbler</td><td class="num">0.26</td></tr>
+    <tr><td>3 starfield</td><td class="num">0.11</td><td>9 tunnel</td><td class="num">0.58</td></tr>
+    <tr><td>4 vector cube</td><td class="num">0.38</td><td>10 twister</td><td class="num">0.31</td></tr>
+    <tr><td>5 plasma</td><td class="num">0.35</td><td>11 fire</td><td class="num">0.58</td></tr>
+    <tr><td>6 rotozoomer</td><td class="num">0.28</td><td>12 voxel</td><td class="num">0.39</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Peak CPU is the fraction of a 30 fps frame used, including the music transforms. Everything stays below 0.6, leaving headroom for slower machines. These measurements caught real problems during development: a washed-out tunnel, an over-magnified floor, early segments louder than intended, and a scroller too wavy to read.</p>
+</section>
+
+<section id="refs">
+<h2>Further reading</h2>
+<ul class="plain">
+  <li><a href="https://www.lexaloffle.com/dl/docs/pico-8_manual.html">PICO-8 manual</a> (Lexaloffle): <code>tline</code>, memory map, P8SCII control codes, <code>stat()</code> values.</li>
+  <li>Nick Montfort and Ian Bogost, <em>Racing the Beam: The Atari Video Computer System</em> (MIT Press, 2009).</li>
+  <li><a href="https://www.pouet.net/">pouët.net</a> and <a href="https://demozoo.org/">Demozoo</a>: searchable archives of demos, intros and parties, with videos of most productions mentioned here.</li>
+  <li><a href="https://github.com/mtuomi/SecondReality">Future Crew, Second Reality source code</a> (released 2013).</li>
+  <li><a href="https://github.com/s-macke/VoxelSpace">Sebastian Macke, VoxelSpace</a>: the Comanche-style terrain algorithm in a few dozen lines.</li>
+  <li><a href="https://fabiensanglard.net/doom_fire_psx/">Fabien Sanglard, "How DOOM fire was done"</a>.</li>
+  <li>Watch, in roughly historical order: C64 and Amiga cracktros by Fairlight and Razor 1911; Red Sector Inc.'s <em>Megademo</em> (Amiga); Phenomena's <em>Enigma</em> (Amiga, 1991); Future Crew's <em>Unreal</em> (PC, 1992) and <em>Second Reality</em> (PC, 1993).</li>
+</ul>
+<p>The best way to learn is to change something. Every effect in the cart is under 70 lines; pick one, break it, and fix it until it does something new.</p>
+</section>
+</main>
+</div>
