@@ -112,6 +112,9 @@ figcaption { font-size: var(--step--1); color: var(--muted); margin-top: .35rem;
 .strip { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 1.4rem; }
 .strip img { width: 64px; height: 64px; image-rendering: pixelated; border: 2px solid var(--ink); background: #000; }
 ul.plain { padding-left: 1.2rem; }
+a.play { display: inline-block; font-family: var(--font-display); font-size: .9rem; letter-spacing: .05em;
+  background: var(--accent); color: var(--bg); text-decoration: none; padding: .55rem 1rem; border-radius: 3px; }
+a.play:hover, a.play:focus-visible { background: var(--ink); outline: none; }
 kbd { font-family: var(--font-mono); font-size: .85em; border: 1px solid var(--ink); border-bottom-width: 2px; border-radius: 3px; padding: 0 .3em; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
@@ -154,6 +157,7 @@ kbd { font-family: var(--font-mono); font-size: .85em; border: 1px solid var(--i
   <h1>Oldskool Twelve Handbook</h1>
   <p class="lede">Twelve classic demoscene effects, how they were invented on the C64, Amiga, Atari ST and PC, and how each one was rebuilt inside the 128×128 pixel, 16-colour PICO-8 fantasy console.</p>
   <p>This guide walks through <code>oldskool12.p8</code>, a PICO-8 cartridge that plays twelve effects in sequence, synchronised to a techno soundtrack that builds from ambient to full-on dance, and ends on a thanks-and-greetings page. Each effect is written to be read: short, self-contained, and built from techniques you can reuse. Every section below explains where the effect came from, the maths behind it, the exact PICO-8 code that draws it, the choices made along the way, and some exercises to try.</p>
+  <p><a class="play" href="https://smariotti.github.io/oldskool12/play/">▶ Run the demo in your browser</a></p>
   <p>You need basic programming knowledge (variables, loops, functions) and a copy of PICO-8 to follow along. Load the cart with <code>load oldskool12.p8</code> and <code>run</code>. Use <kbd>←</kbd> / <kbd>→</kbd> to jump between effects and <kbd>Z</kbd> to show the CPU meter.</p>
   <div class="strip" aria-label="All twelve effects">
     <img src="{{IMG:1}}" alt="Sine scroller"><img src="{{IMG:2}}" alt="Raster bars"><img src="{{IMG:3}}" alt="Starfield"><img src="{{IMG:4}}" alt="Vector cube"><img src="{{IMG:5}}" alt="Plasma"><img src="{{IMG:6}}" alt="Rotozoomer"><img src="{{IMG:7}}" alt="Bobs"><img src="{{IMG:8}}" alt="Logo wobbler"><img src="{{IMG:9}}" alt="Tunnel"><img src="{{IMG:10}}" alt="Twister"><img src="{{IMG:11}}" alt="Fire"><img src="{{IMG:12}}" alt="Voxel landscape">

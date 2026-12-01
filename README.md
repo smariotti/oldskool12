@@ -19,6 +19,8 @@ page at the end. The per-scanline "beam racing" effects are drawn with `tline()`
 
 ## Run it
 
+In your browser: **https://smariotti.github.io/oldskool12/play/** (click to start; browsers need a click before sound can play).
+
 In PICO-8: `load oldskool12.p8` then `run`.
 
 Controls: left/right jump between effects (the music jumps with them), Z toggles the CPU meter.
