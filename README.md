@@ -30,8 +30,8 @@ Controls: left/right jump between effects (the music jumps with them), Z toggles
 | `oldskool12.p8` | The cartridge: all effects, sync, transitions and the generated music |
 | `tools/build_music.py` | Generates the cart's `__sfx__` and `__music__` sections. Run `python tools/build_music.py` |
 | `tools/build_guide.py` | Builds the teaching guide from its template, embedding screenshots captured by the cart's test mode |
-| `docs/oldskool12-guide.html` | The teaching guide: history, maths and PICO-8 implementation of every effect |
-| `docs/guide_template.html` | Source for the guide |
+| `docs/oldskool12-guide.html` | The teaching guide: history, maths and PICO-8 implementation of every effect. Online at https://smariotti.github.io/oldskool12/ |
+| `tools/guide_template.html` | Source for the guide |
 
 The credits names are in the `thanks` and `shouts` lists in the credits tab of the cart.
 

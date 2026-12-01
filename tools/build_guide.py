@@ -1,4 +1,4 @@
-"""Build docs/oldskool12-guide.html from docs/guide_template.html.
+"""Build docs/oldskool12-guide.html from tools/guide_template.html.
 
 - {{IMG:key}} is replaced with a data: URI PNG of a frame captured by the
   cart's autotest mode (printh frame dumps in oldskool_test.txt).
@@ -42,7 +42,7 @@ for i, l in enumerate(lines):
         frames[key] = "data:image/png;base64," + base64.b64encode(
             png(lines[i + 2:i + 130], pal)).decode()
 
-tpl = (ROOT / "docs" / "guide_template.html").read_text(encoding="utf-8")
+tpl = (ROOT / "tools" / "guide_template.html").read_text(encoding="utf-8")
 tpl = re.sub(r"\{\{IMG:(\w+)\}\}", lambda m: frames[m.group(1)], tpl)
 tpl = re.sub(r'(<pre class="code"[^>]*>)(.*?)(</pre>)',
              lambda m: m.group(1) + html.escape(m.group(2).strip("\n"), quote=False) + m.group(3),
